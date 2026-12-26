@@ -1,0 +1,28 @@
+[
+{"model": "reviews.game", "pk": 1962700, "fields": {"name": "Subnautica 2", "released_on": "2026-05-15"}},
+
+{"model": "reviews.period", "pk": 1, "fields": {"game": 1962700, "name": "출시 직후", "start": "2026-05-15", "end": "2026-05-17"}},
+{"model": "reviews.period", "pk": 2, "fields": {"game": 1962700, "name": "논란", "start": "2026-05-18", "end": "2026-05-20"}},
+{"model": "reviews.period", "pk": 3, "fields": {"game": 1962700, "name": "사과 후", "start": "2026-05-21", "end": "2026-05-31"}},
+{"model": "reviews.period", "pk": 4, "fields": {"game": 1962700, "name": "6월 이후", "start": "2026-06-01", "end": null}},
+
+{"model": "reviews.event", "pk": 1, "fields": {"game": 1962700, "date": "2026-05-15", "kind": "release", "title": "앞서 해보기 출시", "note": "미국 날짜로는 5/14", "source_url": "https://www.gamedeveloper.com/press-release/subnautica-2-releases-first-early-access-update-as-sales-surpass-5-million"}},
+{"model": "reviews.event", "pk": 2, "fields": {"game": 1962700, "date": "2026-05-18", "kind": "news", "title": "개발자 발언 첫 보도", "note": "5/18 23:37. 발언한 날짜는 확인하지 못함", "source_url": "https://www.pcgamer.com/au/games/survival-crafting/we-are-not-a-killing-game-says-subnautica-2-dev-go-play-sons-of-the-forest-or-something-if-you-want-to-kill/"}},
+{"model": "reviews.event", "pk": 3, "fields": {"game": 1962700, "date": "2026-05-20", "kind": "patch", "title": "핫픽스 1", "note": "미국 날짜로는 5/19", "source_url": "https://wikily.gg/subnautica-2/patches"}},
+{"model": "reviews.event", "pk": 4, "fields": {"game": 1962700, "date": "2026-05-20", "kind": "notice", "title": "개발사 사과문", "note": "21:00 게시", "source_url": "https://unknownworlds.com/news/subnautica-2-community-letter-feedback"}},
+{"model": "reviews.event", "pk": 5, "fields": {"game": 1962700, "date": "2026-05-23", "kind": "patch", "title": "핫픽스 2", "note": "생물 행동 조정 포함. 미국 날짜로는 5/22", "source_url": "https://wikily.gg/subnautica-2/patches"}},
+{"model": "reviews.event", "pk": 6, "fields": {"game": 1962700, "date": "2026-06-01", "kind": "patch", "title": "핫픽스 3", "note": "생물 행동 조정 포함. 출처의 날짜이며 한국 시간은 하루 뒤일 수 있음", "source_url": "https://wikily.gg/subnautica-2/patches"}},
+{"model": "reviews.event", "pk": 7, "fields": {"game": 1962700, "date": "2026-07-08", "kind": "patch", "title": "1.1 업데이트", "note": "출처의 날짜이며 한국 시간은 하루 뒤일 수 있음", "source_url": "https://wikily.gg/subnautica-2/patches"}},
+{"model": "reviews.event", "pk": 8, "fields": {"game": 1962700, "date": "2026-08-19", "kind": "patch", "title": "1.2 업데이트", "note": "출처의 날짜이며 한국 시간은 하루 뒤일 수 있음", "source_url": "https://wikily.gg/subnautica-2/patches"}},
+{"model": "reviews.event", "pk": 9, "fields": {"game": 1962700, "date": "2026-12-01", "kind": "patch", "title": "2.0 업데이트", "note": "출처의 날짜이며 한국 시간은 하루 뒤일 수 있음", "source_url": "https://wikily.gg/subnautica-2/patches"}},
+
+{"model": "reviews.attribute", "pk": "combat", "fields": {"order": 1, "name": "전투 불가", "definition": "생물을 못 죽이거나 맞서 대응할 방법이 부족함"}},
+{"model": "reviews.attribute", "pk": "content", "fields": {"order": 2, "name": "콘텐츠·스토리", "definition": "분량 부족, 전작과 차이 없음, 스토리가 아쉬움"}},
+{"model": "reviews.attribute", "pk": "developer", "fields": {"order": 3, "name": "개발자 태도", "definition": "개발자가 실제로 한 말이나 유저를 대하는 행동을 비판. 게임을 못 만들었다는 욕은 제외"}},
+{"model": "reviews.attribute", "pk": "bug", "fields": {"order": 4, "name": "버그·오류", "definition": "버그, 실행·서버·저장 오류"}},
+{"model": "reviews.attribute", "pk": "convenience", "fields": {"order": 5, "name": "편의성", "definition": "조작이나 이동이 불편함, 설명 부족"}},
+{"model": "reviews.attribute", "pk": "fun", "fields": {"order": 6, "name": "재미", "definition": "재미없음, 지루함"}},
+{"model": "reviews.attribute", "pk": "performance", "fields": {"order": 7, "name": "최적화", "definition": "프레임, 렉, 튕김, 사양"}},
+{"model": "reviews.attribute", "pk": "korean", "fields": {"order": 8, "name": "한국어 지원", "definition": "게임의 번역, 더빙, 한국어 입력 문제. 한국 유저의 평가 얘기는 제외"}},
+{"model": "reviews.attribute", "pk": "etc", "fields": {"order": 9, "name": "기타", "definition": "위에 없는 불만. 멀미, 소리, 약관, 가격, 인물 구성 등"}}
+]
