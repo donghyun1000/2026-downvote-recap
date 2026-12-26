@@ -31,6 +31,7 @@ cd backend
 서버를 켜고 http://127.0.0.1:8000/api/games/ 를 열면 됩니다. 테스트는 `../venv/Scripts/python manage.py test`로 실행합니다.
 
 - [ERD와 설계 이유](docs/ERD.md)
+- [Qwen4로 불만 분류하기](docs/LLM.md)
 - [API 주소](docs/API.md)
 
 ## 데이터 원칙

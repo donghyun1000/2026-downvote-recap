@@ -1,0 +1,79 @@
+# Qwen4로 불만 분류하기
+
+`Qwen4-35B-A3B`를 내 컴퓨터에서 실행합니다. API 키와 비용이 없고, 리뷰 원문이 밖으로 나가지 않습니다.
+RTX 5060 Ti 16GB, 메모리 32GB 기준입니다.
+
+## 1. llama.cpp 받기 (처음 한 번)
+
+1. https://github.com/ggml-org/llama.cpp/releases/tag/b13368 (v1.2.0)에서 파일 2개를 받습니다. RTX 50 시리즈는 `cuda-13.5`를 고릅니다.
+   - `llama-b13368-bin-win-cuda-13.5-x64.zip`
+   - `cudart-llama-bin-win-cuda-13.5-x64.zip`
+2. 두 파일을 모두 `D:\huggingface_cache\llama.cpp` 폴더에 풉니다.
+
+Qwen4는 2026년 12월 3일 이후 버전에서만 됩니다.
+
+## 2. 서버 켜기
+
+```bash
+cd /d/huggingface_cache/llama.cpp
+export HF_HOME='D:/huggingface_cache'
+./llama-server.exe -hf unsloth/Qwen4-35B-A3B-GGUF:UD-Q4_K_XL \
+  --load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU \
+  --n-cpu-moe 23 --no-mmproj -c 16384 -np 1 -fa on --reasoning off \
+  --host 127.0.0.1 --port 8080
+```
+
+같은 내용을 `start_qwen4.bat`으로 만들어 두면 더블클릭으로 켤 수 있습니다.
+처음에는 모델 약 36GB를 받습니다. http://127.0.0.1:8080 이 열리면 준비가 끝난 것입니다. 이 창은 켜 둡니다.
+
+| 옵션 | 뜻 |
+|---|---|
+| `-ot per_layer_token_embd=CPU` 등 | 모델의 큰 표를 SSD에 두고 필요할 때만 읽음 |
+| `--n-cpu-moe 23` | 모델 일부를 그래픽카드 대신 메모리에 둠 |
+| `-c 16384` | 한 번에 다룰 글의 길이. 가장 긴 리뷰(약 6,000자)도 들어감 |
+| `--reasoning off` | 생각하는 과정을 끔. 빠름 |
+
+메모리가 부족하면 다른 프로그램을 끄고 `--n-cpu-moe`를 25, 27로 올립니다. 그래도 안 되면 `UD-Q4_K_XL`을 `UD-Q3_K_XL`로 바꿉니다.
+
+## 3. 분류하기
+
+다른 Git Bash 창을 열고 프로젝트 폴더에서 실행합니다.
+
+```bash
+venv/Scripts/python dev_labels.py                              # 연습용 정답 30건 만들기
+venv/Scripts/python classify_llm.py --only data/dev_30.csv     # 30건 분류
+venv/Scripts/python compare_labels.py data/llm_v2.csv data/dev_30.csv
+```
+
+프롬프트를 고치면 `classify_llm.py`의 `VERSION`도 바꿔서 결과가 섞이지 않게 합니다.
+
+| 버전 | 바꾼 점 | 30건 중 완전히 일치 | 전체 F1 |
+|---|---|---|---|
+| v1 | 속성 기준과 기본 규칙 | 19건 | 87.5 |
+| v2 | 논란의 배경, 칭찬·해결된 문제를 빼는 규칙 추가 | 19건 | 88.4 |
+
+v2에서 점수가 거의 그대로라 더 고치지 않고 **v2로 확정**했습니다.
+
+## 4. 평가하고 전체 분류하기
+
+`data/gold_200.xlsx`를 다 적은 뒤, 프롬프트를 더 고치지 않기로 정하고 한 번만 평가합니다.
+
+```bash
+venv/Scripts/python classify_llm.py                            # 전체 1,557건
+venv/Scripts/python compare_labels.py data/llm_v2.csv data/gold_200.xlsx --save
+venv/Scripts/python compare_labels.py data/keyword_labels.csv data/gold_200.xlsx --save
+```
+
+DB에 넣기:
+
+```bash
+cd backend
+../venv/Scripts/python manage.py import_labels ../data/gold_200.xlsx --kind human --name 정답-200
+../venv/Scripts/python manage.py import_labels ../data/llm_v2.csv --kind llm --name qwen4-v2 --model Qwen4-35B-A3B-UD-Q4_K_XL --prompt-version v2
+```
+
+## 지켜야 할 것
+
+- **30건으로 고치고, 200건으로 평가합니다.** 200건을 보면서 프롬프트를 고치면 정확도가 실제보다 높게 나옵니다.
+- 30건은 비추천을 더 많이 뽑았고 확인 과정에서 도움을 받아 적었으므로, 이 점수는 보고서에 쓰지 않습니다.
+- 모델 이름, 파일 종류(`UD-Q4_K_XL`), `VERSION`을 함께 기록합니다.
