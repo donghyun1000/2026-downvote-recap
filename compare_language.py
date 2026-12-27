@@ -10,7 +10,8 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from eda_korean import BLUE, FIGURES, GRAY, MUTED, RESULTS, SOURCE
-from llm_trend import ATTRIBUTES, PERIODS, load, mentions, points, style
+from llm_trend import ATTRIBUTES, PERIODS, columns, load, mentions, points, style
+from sample_gold import attributes
 
 DATA = SOURCE.parent
 LANGUAGES = {'한국어': BLUE, '영어': GRAY}
@@ -23,6 +24,13 @@ def english():
     assert len(df) == len(sample), '분류하지 않은 리뷰가 있음'
     df[ATTRIBUTES] = df[ATTRIBUTES].astype(bool)
     return df.assign(날짜=df['created_at'].str[:10])
+
+
+def any_complaint(part):
+    """속성 9개 중 불만이 하나라도 있는 리뷰"""
+    found = part[part[[name for name, _ in attributes()]].astype(bool).any(axis=1)]
+    return {'속성': '불만이 하나라도 있음', '전체 리뷰 수': len(part), '언급 건수': len(found), **columns(len(found), len(part), '언급 비율'),
+            **columns(found['recommended'].sum(), len(found), '추천 비율')}
 
 
 def draw(table):
@@ -52,7 +60,8 @@ def main():
     rows = []
     for language, df in (('한국어', load()), ('영어', english())):
         for name, days in [*PERIODS.items(), ('전체 기간', ('2026-05-15', '9999-12-31'))]:
-            rows += [{'언어': language, '기간': name, **row} for row in mentions(df[df['날짜'].between(*days)])]
+            part = df[df['날짜'].between(*days)]
+            rows += [{'언어': language, '기간': name, **row} for row in [*mentions(part), any_complaint(part)]]
     table = pd.DataFrame(rows)
     # 영어는 기간마다 같은 수를 뽑아서, 전체 기간의 언급 비율은 실제와 다르다. 불만별 추천 비율을 비교할 때만 쓴다
     table.loc[(table['언어'] == '영어') & (table['기간'] == '전체 기간'), [c for c in table if c.startswith('언급 비율')]] = None
