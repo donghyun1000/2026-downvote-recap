@@ -4,6 +4,8 @@
 
 Subnautica 2의 Steam 리뷰를 모아 불만을 분류하고, 추천 비율이 바뀐 이유를 찾아보는 개인 프로젝트입니다.
 
+**[대시보드 보기](https://donghyun1000.github.io/steam-patchnote/)**
+
 ## 결과
 
 한국어 리뷰에서는 **"적을 죽일 수 없다"는 불만과 개발자 태도에 대한 불만**이 영어보다 훨씬 많이 나왔고, 추천 비율도 더 크게 떨어졌습니다.
@@ -42,15 +44,38 @@ cd backend
 
 서버를 켜고 http://127.0.0.1:8000/api/games/ 를 열면 됩니다. 테스트는 `../venv/Scripts/python manage.py test`로 실행합니다.
 
+### 대시보드
+
+분석 결과를 한 페이지로 보여 주는 화면입니다(Vue 3, Vite). 계산이 끝난 `frontend/public/data.json`만 읽어서 서버와 DB 없이 열립니다. Node.js 22.12 이상이 필요합니다.
+
+```bash
+cd frontend
+npm install
+npm run dev      # 개발용으로 열기
+npm run build    # 배포할 파일을 dist/에 만들기
+```
+
+숫자가 바뀌면 `backend/`에서 `data.json`을 다시 만듭니다. 먼저 `import_reviews`로 한국어와 영어 표본을, `import_labels`로 `qwen4-v2`, `qwen4-v2-영어`, `정답-100`, `정답-100-1차`를 DB에 넣어야 합니다.
+
+```bash
+../venv/Scripts/python manage.py export_dashboard
+```
+
+### 문서
+
 - [ERD와 설계 이유](docs/ERD.md)
 - [Qwen4로 불만 분류하기](docs/LLM.md)
 - [API 주소](docs/API.md)
 
 ## 데이터 원칙
 
-- 리뷰 원문과 DB는 `data/`에만 두고 저장소에 올리지 않습니다.
+- Steam Web API로 모은 데이터를 씁니다. Valve, Steam, 게임 개발사와 관련이 없고 승인받은 것도 아닙니다.
+- 데이터는 있는 그대로 제공하며 정확성을 보증하지 않습니다.
+- 리뷰 원문은 대한민국에 있는 제 컴퓨터에만 보관합니다. 원문과 DB는 `data/`에만 두고 저장소에 올리지 않습니다.
 - 작성자의 Steam ID와 프로필은 저장하지 않습니다.
+- 대시보드에는 리뷰 원문과 작성자 정보를 싣지 않고, 방문자 정보를 따로 모으지도 않습니다.
 - 추천 여부는 2026-12-26에 모은 시점의 값입니다. 작성자가 나중에 바꿨을 수 있습니다.
+- Steam은 Valve Corporation의 상표입니다.
 
 ## 가설 기록
 
