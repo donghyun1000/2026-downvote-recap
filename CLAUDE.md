@@ -35,6 +35,8 @@
 - 루트의 `*.py`: 수집과 분석. 결과 표와 그래프는 `results/`
 - `backend/`: Django 읽기 전용 API. 구조는 `docs/ERD.md`, 주소는 `docs/API.md`
 - 통계 계산은 `backend/reviews/stats.py`를 함께 쓴다
+- LLM 분류: `classify_llm.py`. 내 컴퓨터의 Qwen4만 쓰고, 리뷰 원문을 바깥 API로 보내지 않는다. 방법은 `docs/LLM.md`
+- 프롬프트는 `data/dev_30.csv`로만 고친다. `data/gold_200.xlsx`는 마지막 평가에만 쓴다
 - 백엔드 테스트: `backend/`에서 `../venv/Scripts/python manage.py test`
 
 ## 규칙
