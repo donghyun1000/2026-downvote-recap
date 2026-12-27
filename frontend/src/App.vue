@@ -158,6 +158,10 @@ const sample = num(language.english.total)
   <footer class="page">
     <h2>방법과 전체 결과</h2>
     <p class="links"><a :href="REPORT">분석 보고서 읽기</a><a :href="GITHUB">GitHub에서 코드 보기</a></p>
-    <p class="note">Steam 리뷰로 만든 개인 분석이며 개발사와 관련이 없다. 화면의 숫자는 {{ data.created_on.replaceAll('-', '. ') }}.에 만들었다.</p>
+    <p class="note">
+      Steam Web API로 모은 데이터를 쓴 개인 분석이다. Valve, Steam, 게임 개발사와 관련이 없고 승인받은 것도 아니다.
+      데이터는 있는 그대로 제공하며 정확성을 보증하지 않는다. 화면의 숫자는 {{ data.created_on.replaceAll('-', '. ') }}.에 만들었다.
+    </p>
+    <p class="note">리뷰 원문과 작성자 정보는 싣지 않는다. 이 페이지가 방문자 정보를 따로 모으지도 않는다. Steam은 Valve Corporation의 상표다.</p>
   </footer>
 </template>

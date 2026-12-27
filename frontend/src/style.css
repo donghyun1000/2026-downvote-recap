@@ -35,6 +35,7 @@ small { display: block; color: var(--sub); font-size: 13px; font-weight: 400; li
 section { margin-top: 104px; }
 section > h2 + p { max-width: 46em; margin-block: 14px 24px; }
 section > .note { margin-top: 20px; }
+.note + .note { margin-top: 10px; }
 
 .choices { display: flex; flex-wrap: wrap; gap: 4px 22px; padding: 0; border: 0; }
 .choices label { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: 16px; cursor: pointer; }
