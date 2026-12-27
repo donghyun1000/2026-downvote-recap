@@ -56,24 +56,35 @@ v2에서 점수가 거의 그대로라 더 고치지 않고 **v2로 확정**했�
 
 ## 4. 평가하고 전체 분류하기
 
-`data/gold_200.xlsx`를 다 적은 뒤, 프롬프트를 더 고치지 않기로 정하고 한 번만 평가합니다.
+`data/gold_200.xlsx`에서 1~100번을 직접 적고, 프롬프트를 더 고치지 않기로 정한 뒤 평가했습니다.
 
 ```bash
 venv/Scripts/python classify_llm.py                            # 전체 1,557건
 venv/Scripts/python compare_labels.py data/llm_v2.csv data/gold_200.xlsx --save
+venv/Scripts/python compare_labels.py data/llm_v2.csv data/gold_200_1차.xlsx --save
 venv/Scripts/python compare_labels.py data/keyword_labels.csv data/gold_200.xlsx --save
+venv/Scripts/python llm_trend.py                               # 기간별 분석
 ```
+
+정답은 두 가지입니다.
+
+| 파일 | 만든 방법 | 큐웬 전체 F1 |
+|---|---|---|
+| `gold_200_1차.xlsx` | 혼자 적은 것 | 62.9 |
+| `gold_200.xlsx` | AI(Claude)의 2차 검토를 참고해 32건을 고친 것 | 77.4 |
+
+2차 검토로 빠뜨린 불만을 채웠지만, AI끼리 비슷하게 판단해서 점수가 올랐을 수도 있습니다. 그래서 두 점수를 함께 씁니다.
 
 DB에 넣기:
 
 ```bash
 cd backend
-../venv/Scripts/python manage.py import_labels ../data/gold_200.xlsx --kind human --name 정답-200
+../venv/Scripts/python manage.py import_labels ../data/gold_200.xlsx --kind human --name 정답-100 --skip-empty
 ../venv/Scripts/python manage.py import_labels ../data/llm_v2.csv --kind llm --name qwen4-v2 --model Qwen4-35B-A3B-UD-Q4_K_XL --prompt-version v2
 ```
 
 ## 지켜야 할 것
 
-- **30건으로 고치고, 200건으로 평가합니다.** 200건을 보면서 프롬프트를 고치면 정확도가 실제보다 높게 나옵니다.
+- **30건으로 고치고, 100건으로 평가합니다.** 100건을 보면서 프롬프트를 고치면 정확도가 실제보다 높게 나옵니다.
 - 30건은 비추천을 더 많이 뽑았고 확인 과정에서 도움을 받아 적었으므로, 이 점수는 보고서에 쓰지 않습니다.
 - 모델 이름, 파일 종류(`UD-Q4_K_XL`), `VERSION`을 함께 기록합니다.
