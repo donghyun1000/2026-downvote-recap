@@ -6,8 +6,9 @@
       results/keyword_first_date.csv   주제별로 처음 언급된 날짜
       results/figures/keyword_daily.png, keyword_period.png
       data/keyword_check.csv           직접 확인할 표본. 이미 있으면 새로 만들지 않는다
+      data/keyword_labels.csv          리뷰별 결과. 백엔드의 import_labels로 DB에 넣는다
 
-단어가 들어 있는지만 본다. 뜻이 다른 경우가 섞이고('무기력', '디렉터'), 목록에 없는 표현은 빠진다.
+단어가 들어 있는지만 본다. 뜻이 다른 경우가 섞이고, 목록에 없는 표현은 빠진다.
 한 리뷰가 여러 주제에 들어갈 수 있다.
 작성 뒤 수정된 리뷰는 작성일과 내용이 안 맞을 수 있어서, 수정하지 않은 리뷰만으로도 따로 계산한다.
 """
@@ -20,13 +21,16 @@ from count_daily import APOLOGY
 from eda_korean import BLUE, FIGURES, GRAY, GRID, MUTED, RESULTS, SOURCE, wilson
 
 TOPICS = {
-    '전투 불가': ['죽이', '죽일', '살생', '살상', '무기', '공격 수단', '반격'],
+    '전투 불가': ['죽이', '죽일', '죽여', '살생', '살상', '무기', '공격 수단', '반격'],
     '개발자 태도': ['선즈', '포레스트', 'sons', '개발자', '개발진', '철학', '기싸움'],
     '약관': ['약관', 'EULA', '개인정보'],
     '번역': ['번역', '한글', '한국어', '현지화'],
     '최적화': ['최적화', '프레임', '렉', '튕김', '튕겨'],
 }
-PATTERNS = {topic: '|'.join(re.escape(w.casefold()) for w in words) for topic, words in TOPICS.items()}
+# 글자는 같지만 뜻이 다른 말은 뺀다: 무기력 / 디렉터, 다이렉트, 트렉 / 죽여줍니다(칭찬)
+EXCEPT = {'무기': '무기(?!력)', '렉': '(?<![디이트])렉', '죽여': '죽여(?!줍|주는|준다)'}
+PATTERNS = {topic: '|'.join(EXCEPT.get(w, re.escape(w.casefold())) for w in words) for topic, words in TOPICS.items()}
+LABELS = {'전투 불가': '전투 불가', '개발자 태도': '개발자 태도', '최적화': '최적화', '한국어 지원': '번역'}  # 분류 속성: 주제
 ALL = '전체 리뷰(비교용)'
 DAYS = pd.date_range('2026-05-15', '2026-05-31')
 PERIODS = {'5/15~5/17': 3, '5/18~5/20': 3, '5/21~5/31': 11}  # 기간 이름: 날짜 수
@@ -131,7 +135,12 @@ def save_check(df):
     print(f"저장: data/{CHECK.name} ({', '.join(f'{t} {n}건' for t, n in check['주제'].value_counts(sort=False).items())})")
 
 
-def main():
+def save_labels(df):
+    labels = pd.DataFrame({'review_id': df['review_id'], **{name: df[topic].astype(int) for name, topic in LABELS.items()}})
+    labels.to_csv(SOURCE.parent / 'keyword_labels.csv', index=False, encoding='utf-8-sig')
+
+
+def load():
     df = pd.read_csv(SOURCE, usecols=['review_id', 'text', 'recommended', 'created_at', 'updated_at'], keep_default_na=False)
     df['날짜'] = df['created_at'].str[:10]
     df['unedited'] = df['created_at'] == df['updated_at']
@@ -139,7 +148,11 @@ def main():
     for topic, pattern in PATTERNS.items():
         df[topic] = df['match_text'].str.contains(pattern)
     df[ALL] = True
+    return df
 
+
+def main():
+    df = load()
     days = [f'{d:%Y-%m-%d}' for d in DAYS]
     names = [name for name, n in PERIODS.items() for _ in range(n)]
     may = df[df['날짜'].isin(days)].copy()
@@ -162,6 +175,7 @@ def main():
     draw_daily(daily[0])
     draw_period(period[0])
     save_check(may)
+    save_labels(df)
 
 
 if __name__ == '__main__':

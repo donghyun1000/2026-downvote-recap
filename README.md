@@ -1,0 +1,47 @@
+# Steam 리뷰 분석
+
+> 2026년 5월 개발자 발언 논란에 왜 한국어 리뷰가 더 크게 떨어졌고, 이후 일부 회복됐을까?
+
+Subnautica 2의 Steam 리뷰를 모아 불만을 분류하고, 추천 비율이 바뀐 이유를 찾아보는 개인 프로젝트입니다.
+
+## 실행
+
+Python 3.12 이상이 필요합니다. 아래는 Windows Git Bash 기준입니다.
+
+```bash
+python -m venv venv
+venv/Scripts/python -m pip install -r requirements.txt
+
+# 1. 리뷰 모으고 분석하기
+venv/Scripts/python collect_reviews.py      # 한국어 리뷰
+venv/Scripts/python count_daily.py          # 언어별 일별 개수
+venv/Scripts/python keyword_timeline.py     # 주제별 언급
+venv/Scripts/python decompose.py            # 떨어진 폭 나누기
+
+# 2. DB 만들고 서버 켜기
+cd backend
+../venv/Scripts/python manage.py migrate
+../venv/Scripts/python manage.py loaddata base
+../venv/Scripts/python manage.py import_reviews ../data/reviews_1962700_koreana.csv
+../venv/Scripts/python manage.py import_daily ../results/daily_by_language.csv
+../venv/Scripts/python manage.py import_labels ../data/keyword_labels.csv --kind keyword --name 단어-v2
+../venv/Scripts/python manage.py runserver
+```
+
+서버를 켜고 http://127.0.0.1:8000/api/games/ 를 열면 됩니다. 테스트는 `../venv/Scripts/python manage.py test`로 실행합니다.
+
+- [ERD와 설계 이유](docs/ERD.md)
+- [API 주소](docs/API.md)
+
+## 데이터 원칙
+
+- 리뷰 원문과 DB는 `data/`에만 두고 저장소에 올리지 않습니다.
+- 작성자의 Steam ID와 프로필은 저장하지 않습니다.
+- 추천 여부는 2026-12-26에 모은 시점의 값입니다. 작성자가 나중에 바꿨을 수 있습니다.
+
+## 가설 기록
+
+| 날짜 | 바뀐 점 | 이유 |
+|---|---|---|
+| 2026-12-26 | 번역 문제 → 개발자 발언 논란 | 추천 비율이 출시 첫 주에 급락했고, 번역을 언급한 리뷰는 기간마다 0.5% 안팎이었음 |
+| 2026-12-26 | 단어로 센 두 주제만으로는 설명이 부족함 | 5/15~17에서 5/18~20으로 떨어진 27.2%p 중 16.8%p가 '전투 불가'와 '개발자 태도' 단어가 없는 리뷰에서 나옴. 단어로 못 찾은 불만이 있는지 직접 분류해 확인할 예정 |
