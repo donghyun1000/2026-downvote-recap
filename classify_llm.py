@@ -3,8 +3,9 @@
 먼저 llama-server를 켜 둔다. 켜는 방법은 docs/LLM.md
 실행: python classify_llm.py --only data/dev_30.csv     연습용 30건
       python classify_llm.py --only data/gold_200.xlsx  정답용 200건
-      python classify_llm.py                            전체
-결과: data/llm_{버전}.csv   중간에 멈춰도 다시 실행하면 이어서 한다
+      python classify_llm.py                            한국어 전체
+      python classify_llm.py --language english         영어 표본 (먼저 sample_language.py)
+결과: data/llm_{버전}.csv, 다른 언어는 data/llm_{버전}_{언어}.csv   중간에 멈춰도 다시 실행하면 이어서 한다
 
 프롬프트를 고치면 VERSION도 바꾼다. 그래야 예전 결과와 섞이지 않는다.
 리뷰 원문이 밖으로 나가지 않도록 내 컴퓨터의 서버에만 보낸다.
@@ -93,8 +94,11 @@ def classify(text):
     return found
 
 
-def load(only):
-    df = pd.read_csv(DATA / 'reviews_1962700_koreana.csv', keep_default_na=False)
+def load(language, only):
+    name = 'reviews_1962700_koreana.csv' if language == 'koreana' else f'sample_{language}.csv'
+    if not (DATA / name).exists():
+        raise SystemExit(f'data/{name} 파일이 없습니다. 먼저 만드세요.')
+    df = pd.read_csv(DATA / name, keep_default_na=False)
     if only:
         read = pd.read_excel if Path(only).suffix == '.xlsx' else pd.read_csv
         df = df[df['review_id'].isin(read(only)['review_id'].astype('int64'))]
@@ -104,13 +108,15 @@ def load(only):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--only', help='이 파일에 있는 review_id만 분류')
-    todo = load(parser.parse_args().only)
+    parser.add_argument('--language', default='koreana')
+    args = parser.parse_args()
+    todo = load(args.language, args.only)
     try:
         request('/health')
     except (urllib.error.URLError, OSError) as e:
         raise SystemExit(f'llama-server에 연결할 수 없습니다. 켜져 있는지, 모델을 다 불러왔는지 확인하세요. ({e})') from e
 
-    out = DATA / f'llm_{VERSION}.csv'
+    out = DATA / (f'llm_{VERSION}.csv' if args.language == 'koreana' else f'llm_{VERSION}_{args.language}.csv')
     done = set(pd.read_csv(out)['review_id']) if out.exists() else set()
     todo = todo[~todo['review_id'].isin(done)]
     print(f'분류할 리뷰 {len(todo):,}건 (이미 한 것 {len(done):,}건)')
