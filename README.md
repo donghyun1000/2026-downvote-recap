@@ -42,6 +42,25 @@ cd backend
 
 서버를 켜고 http://127.0.0.1:8000/api/games/ 를 열면 됩니다. 테스트는 `../venv/Scripts/python manage.py test`로 실행합니다.
 
+### 대시보드
+
+분석 결과를 한 페이지로 보여 주는 화면입니다(Vue 3, Vite). 계산이 끝난 `frontend/public/data.json`만 읽어서 서버와 DB 없이 열립니다. Node.js 22.12 이상이 필요합니다.
+
+```bash
+cd frontend
+npm install
+npm run dev      # 개발용으로 열기
+npm run build    # 배포할 파일을 dist/에 만들기
+```
+
+숫자가 바뀌면 `backend/`에서 `data.json`을 다시 만듭니다. 먼저 `import_reviews`로 한국어와 영어 표본을, `import_labels`로 `qwen4-v2`, `qwen4-v2-영어`, `정답-100`, `정답-100-1차`를 DB에 넣어야 합니다.
+
+```bash
+../venv/Scripts/python manage.py export_dashboard
+```
+
+### 문서
+
 - [ERD와 설계 이유](docs/ERD.md)
 - [Qwen4로 불만 분류하기](docs/LLM.md)
 - [API 주소](docs/API.md)

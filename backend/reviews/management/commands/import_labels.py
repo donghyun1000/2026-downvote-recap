@@ -21,7 +21,9 @@ def read(path):
     """[(줄 번호, {열 이름: 값})] 목록. CSV와 엑셀을 읽는다"""
     if Path(path).suffix.lower() == '.xlsx':
         from openpyxl import load_workbook
-        rows = [list(r) for r in load_workbook(path, read_only=True, data_only=True).active.iter_rows(values_only=True)]
+        book = load_workbook(path, read_only=True, data_only=True)
+        rows = [list(r) for r in book.active.iter_rows(values_only=True)]
+        book.close()  # read_only로 열면 닫을 때까지 파일을 잡고 있다
     else:
         with open(path, encoding='utf-8-sig', newline='') as f:
             rows = list(csv.reader(f))
