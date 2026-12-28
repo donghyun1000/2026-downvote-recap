@@ -2,7 +2,8 @@
 
 실행: python compare_labels.py data/llm_v1.csv data/dev_30.csv
       python compare_labels.py data/llm_v1.csv data/gold_200.xlsx --save
-      python compare_labels.py data/llm_genre_v3.csv data/dev_genre.csv     2026년 생존 게임
+      python compare_labels.py data/llm_genre_v3.2.csv data/dev_genre.csv   2026년 생존 게임
+      python compare_labels.py data/llm_genre_v3.2.csv data/dev_sub2.csv    서브노티카 2. 양쪽에 다 있는 범주만 비교한다
 결과: 화면에 표시. --save를 붙이면 results/score_{분류}_{정답}.csv 로 저장
 
 정밀도 = 있다고 한 것 중 맞은 비율, 재현율 = 실제로 있는 것 중 찾아낸 비율
@@ -49,11 +50,11 @@ def main():
                      '재현율(%)': q['rate'], '재현율 하한': q['low'], '재현율 상한': q['high'], 'F1': r['f1']})
     table = pd.DataFrame(rows)
     print(f"\n비교한 리뷰 {result['compared']}건 (하한, 상한 = 95% 신뢰구간)\n{table.to_string(index=False, na_rep='-')}")
-    ids = predicted.keys() & gold.keys()
+    ids, names = predicted.keys() & gold.keys(), {r['attribute'] for r in result['attributes']}
     hit = sum(r['precision']['count'] for r in result['attributes'])
     said, real = (sum(r[k]['total'] for r in result['attributes']) for k in ('precision', 'recall'))
     print(f"\n전체 정밀도 {hit / said * 100:.1f}, 재현율 {hit / real * 100:.1f}, F1 {2 * hit / (said + real) * 100:.1f}. "
-          f'완전히 일치 {sum(predicted[i] == gold[i] for i in ids)} / {len(ids)}건')
+          f'완전히 일치 {sum(predicted[i] & names == gold[i] & names for i in ids)} / {len(ids)}건')
     if args.save:
         out = ROOT / 'results' / f'score_{Path(args.predicted).stem}_{Path(args.gold).stem}.csv'
         table.to_csv(out, index=False, encoding='utf-8-sig')
