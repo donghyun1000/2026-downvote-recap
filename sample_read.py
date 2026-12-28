@@ -60,7 +60,7 @@ def main():
     if PATH.exists():
         raise SystemExit(f'이미 있어서 멈춥니다: data/{PATH.name}')
     parts = [pick(pd.read_csv(DATA / 'reviews_2026' / f'{appid}.csv', keep_default_na=False)).assign(게임=name)
-             for appid, name, _ in chosen_games() if appid != SUBNAUTICA2]
+             for appid, name in chosen_games() if appid != SUBNAUTICA2]
     picked = pd.concat(parts)
     write(picked)
     print(f"저장: data/{PATH.name} (게임 {len(parts)}개, {len(picked)}건, 비추천 {(picked['recommended'] == 0).sum()}건)")

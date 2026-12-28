@@ -99,27 +99,24 @@ def save(path, rows):
 
 
 def chosen_games():
-    """data/games_2026.xlsx에서 넣기가 1인 게임: [(appid, 게임, 처음 나온 날)]"""
+    """data/games_2026.xlsx에서 넣기가 1인 게임: [(appid, 게임)]"""
     from openpyxl import load_workbook
     header, *rows = load_workbook(OUT / 'games_2026.xlsx', read_only=True).active.iter_rows(values_only=True)
     games = [dict(zip(header, row)) for row in rows]
-    return [(g['appid'], g['게임'], str(g['처음 나온 날'])[:10]) for g in games if g['넣기'] in (1, '1')]
+    return [(g['appid'], g['게임']) for g in games if g['넣기'] in (1, '1')]
 
 
 def collect_games():
-    from list_games import END, WORKERS  # END는 지금. 2027년에 실행해도 2026년 리뷰까지만 모은다
+    # 2026년 1월 1일부터 지금까지. 정식 출시 며칠 전에 먼저 플레이한 사람의 리뷰도 넣으려고 출시일부터 모으지 않는다.
+    # 2027년에 실행해도 2026년 리뷰까지만 모은다
+    from list_games import END, START, WORKERS
     games = chosen_games()
-
-    def fetch(game):
-        start = int(datetime.strptime(game[2], '%Y-%m-%d').replace(tzinfo=KST).timestamp())
-        return collect(game[0], 'koreana', (start, END), quiet=True)
-
     with ThreadPoolExecutor(WORKERS) as pool:
-        results = list(pool.map(fetch, games))
+        results = list(pool.map(lambda game: collect(game[0], 'koreana', (START, END), quiet=True), games))
 
     problems, ids = [], []
     print('| 게임 | 모은 수 | Steam 표시 | 추천 비율 | 빈 글 |\n|---|---:|---:|---:|---:|')
-    for (appid, name, _), (rows, total) in zip(games, results):
+    for (appid, name), (rows, total) in zip(games, results):
         good, empty = sum(r['recommended'] for r in rows), sum(not r['text'].strip() for r in rows)
         print(f'| {name} | {len(rows):,} | {total or 0:,} | {good / max(len(rows), 1) * 100:.1f}% | {empty:,} |')
         ids += [r['review_id'] for r in rows]
