@@ -11,8 +11,8 @@ const worst = ranked(genre.overall.complaints, 'recommended', true)
 const top = Math.max(...genre.kinds.flatMap((k) => k.complaints.map((c) => c.mentioned.rate)))
 // 칸을 바꿔도 막대의 기준은 그대로 둔다. 그래야 칸끼리 비교할 수 있다
 const max = Math.ceil(Math.max(...genre.games.flatMap((g) => g.complaints.map((c) => c.mentioned.high))) / 10) * 10
-/** 색은 최대 60%까지만 진하게. 글자를 늘 검게 둘 수 있다 */
-const shade = (rate) => ({ background: `color-mix(in srgb, var(--bad) ${((rate / top) * 60).toFixed(1)}%, #fff)` })
+/** 색은 최대 60%까지만 진하게. 글자를 늘 희게 둘 수 있다 */
+const shade = (rate) => ({ background: `color-mix(in srgb, var(--bad) ${((rate / top) * 60).toFixed(1)}%, var(--card))` })
 
 // 처음에는 가장 많이 나온 불만에서 비율이 가장 높은 종류를 보여 준다
 const name = ref(rows[0].name)
@@ -78,7 +78,7 @@ function choose(k, n) {
       <h2>불만별로 그 불만을 쓴 리뷰의 추천 비율 <span v-if="genre.sample" class="tag">예시</span></h2>
       <p class="note">
         추천 비율이 낮은 순서예요. 낮을수록 그 불만을 쓴 사람이 게임을 덜 추천했다는 뜻이고, 불만이 비추천의 원인이라는 뜻은 아니에요.
-        검은 선은 95% 신뢰구간, 세로선은 전체 추천 비율 {{ pct(genre.overall.recommended.rate) }}예요. 게임별 비율의 평균이며, 그 불만이 없는 게임은 뺐어요.
+        흰&nbsp;선은 95% 신뢰구간, 세로선은 전체 추천 비율 {{ pct(genre.overall.recommended.rate) }}예요. 게임별 비율의 평균이며, 그 불만이 없는 게임은 뺐어요.
       </p>
       <ul class="rates wide">
         <RateRow v-for="c in worst" :key="c.name" :stat="c.recommended" :count="c.recommended.total" :mark="genre.overall.recommended.rate" :few="c.recommended.small">{{ c.name }}</RateRow>

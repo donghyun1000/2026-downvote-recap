@@ -19,7 +19,7 @@ const path = (w) => props.months.map((m, i) => (m.rate === null ? '' : `${i && p
 
 const tips = computed(() => props.months.map((m) => ({
   title: name(m) + (m.small ? ' (참고만)' : ''),
-  groups: [{ head: '추천', rows: [{ name: '추천 비율', color: 'var(--good)', stat: m, count: `${num(m.total)}건` }] }],
+  groups: [{ head: '추천', rows: [{ name: '추천 비율', color: 'var(--good-bar)', stat: m, count: `${num(m.total)}건` }] }],
 })))
 </script>
 
@@ -30,11 +30,11 @@ const tips = computed(() => props.months.map((m) => ({
       <line class="grid" :x1="M.left" :x2="w" :y1="y(v)" :y2="y(v)" />
       <text class="axis" :x="M.left - 8" :y="y(v) + 4" text-anchor="end">{{ v }}%</text>
     </g>
-    <path class="line" :d="path(w)" stroke="var(--good)" stroke-width="2" />
+    <path class="line" :d="path(w)" stroke="var(--good-bar)" stroke-width="2" />
     <g v-for="(m, i) in months" :key="m.month">
       <template v-if="m.rate !== null">
-        <line :x1="x(i, w)" :x2="x(i, w)" :y1="y(m.low)" :y2="y(m.high)" stroke="var(--good)" stroke-width="2" opacity="0.35" />
-        <circle class="dot" :class="{ few: m.small }" :cx="x(i, w)" :cy="y(m.rate)" r="5" fill="var(--good)" />
+        <line :x1="x(i, w)" :x2="x(i, w)" :y1="y(m.low)" :y2="y(m.high)" stroke="var(--good-bar)" stroke-width="2" opacity="0.85" />
+        <circle class="dot" :class="{ few: m.small }" :cx="x(i, w)" :cy="y(m.rate)" r="5" fill="var(--good-bar)" />
       </template>
       <template v-if="i % every(w) === 0">
         <text :x="x(i, w)" :y="H - 26" text-anchor="middle">{{ name(m) }}</text>

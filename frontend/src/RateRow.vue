@@ -7,7 +7,7 @@ defineProps({ stat: Object, count: Number, max: Number, bad: Boolean, mark: Numb
 </script>
 
 <template>
-  <li class="rate">
+  <li class="rate" :class="{ bad }">
     <span class="name"><slot /></span>
     <strong class="value">{{ pct(stat.rate) }}</strong>
     <RateBar :stat="stat" :max="max" :bad="bad" :mark="mark" />

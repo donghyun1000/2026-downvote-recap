@@ -3,7 +3,7 @@
 const props = defineProps({
   stat: Object,
   max: { type: Number, default: 100 }, // 막대 오른쪽 끝의 비율
-  bad: Boolean, // 불만이면 빨강, 아니면 추천이라 파랑
+  bad: Boolean, // 불만이면 주황, 아니면 추천이라 파랑
   mark: Number, // 비교할 비율. 세로선으로 그린다
 })
 const at = (v) => `${(v / props.max) * 100}%`

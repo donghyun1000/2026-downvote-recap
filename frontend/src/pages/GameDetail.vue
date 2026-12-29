@@ -19,38 +19,34 @@ const max = computed(() => Math.ceil(Math.max(...complaints.value.flatMap((c) =>
   <NotFound v-if="!game" />
   <template v-else>
     <RouterLink class="back" to="/games">게임 목록으로</RouterLink>
-    <div class="title">
-      <div>
-        <h1>{{ game.name }}</h1>
-        <dl class="facts">
-          <div><dt>종류</dt><dd>{{ game.kind }}</dd></div>
-          <div><dt>처음 나온 날</dt><dd>{{ game.released }}</dd></div>
-          <div><dt>앞서 해보기</dt><dd>{{ game.early_access ? '예' : '아니요' }}</dd></div>
-          <div><dt>한국어 지원</dt><dd>{{ game.korean }}</dd></div>
-        </dl>
-      </div>
-      <a class="button" :href="`https://store.steampowered.com/app/${game.appid}/`">Steam에서 보기</a>
-    </div>
+    <h1>{{ game.name }}</h1>
 
-    <div class="stack">
-      <div class="split flip">
-        <section class="card">
-          <h2>추천 비율</h2>
-          <p class="big">{{ pct(game.recommended.rate) }} <span v-if="game.recommended.small" class="tag">참고만</span></p>
-          <small>한국어 리뷰 {{ num(game.recommended.total) }}건, 95% 구간 {{ ci(game.recommended) }}</small>
-          <ul class="rates">
-            <RateRow :stat="kind.recommended" :count="kind.recommended.total" :few="kind.small">{{ kind.name }} {{ kind.games }}개 평균</RateRow>
-            <RateRow :stat="genre.overall.recommended" :count="genre.overall.recommended.total">전체 {{ genre.overall.games }}개 평균</RateRow>
-          </ul>
-          <p v-if="game.appid === CASE" style="margin-top: 20px"><RouterLink to="/case">5월 논란을 다룬 사례 분석 보기</RouterLink></p>
-        </section>
+    <div class="detail">
+      <section class="card info">
+        <dl class="facts">
+          <dt>종류</dt><dd>{{ game.kind }}</dd>
+          <dt>처음 나온 날</dt><dd>{{ game.released }}</dd>
+          <dt>앞서 해보기</dt><dd>{{ game.early_access ? '예' : '아니요' }}</dd>
+          <dt>한국어 지원</dt><dd>{{ game.korean }}</dd>
+          <dt>추천 비율</dt>
+          <dd>
+            <span class="big">{{ pct(game.recommended.rate) }}</span> <span v-if="game.recommended.small" class="tag">참고만</span>
+            <small>한국어 리뷰 {{ num(game.recommended.total) }}건, 95% 구간 {{ ci(game.recommended) }}</small>
+          </dd>
+        </dl>
+        <ul class="rates">
+          <RateRow :stat="kind.recommended" :count="kind.recommended.total" :few="kind.small">{{ kind.name }} {{ kind.games }}개 평균</RateRow>
+          <RateRow :stat="genre.overall.recommended" :count="genre.overall.recommended.total">전체 {{ genre.overall.games }}개 평균</RateRow>
+        </ul>
+        <p v-if="game.appid === CASE" style="margin-top: 16px"><RouterLink to="/case">5월 논란을 다룬 사례 분석 보기</RouterLink></p>
+        <a class="button" :href="`https://store.steampowered.com/app/${game.appid}/`">Steam에서 보기</a>
+      </section>
+
+      <div class="main">
         <section class="card">
           <h2>월별 추천 비율</h2>
           <MonthlyChart :months="game.months" :min="genre.min_reviews" />
         </section>
-      </div>
-
-      <div class="split">
         <section class="card">
           <h2>불만 순위 <span v-if="genre.sample" class="tag">예시</span></h2>
           <p class="note">그 불만을 쓴 리뷰의 비율이에요. 세로선은 {{ kind.name }} {{ kind.games }}개의 평균이고, 이 게임도 들어 있어요. <span v-if="kind.small" class="tag">평균은 참고만</span></p>
@@ -61,16 +57,17 @@ const max = computed(() => Math.ceil(Math.max(...complaints.value.flatMap((c) =>
             </RateRow>
           </ol>
         </section>
-        <div class="slots">
-          <section class="empty">
-            <h2>주요 불만 요약</h2>
-            <p>아직 비어 있어요. 불만 분류가 끝나면 이 게임에서 많이 나온 불만을 짧게 정리할게요.</p>
-          </section>
-          <section class="empty">
-            <h2>의견</h2>
-            <p>아직 비어 있어요. 사이트를 공개한 뒤 이 게임에 대한 의견을 남길 수 있어요.</p>
-          </section>
-        </div>
+      </div>
+
+      <div class="slots">
+        <section class="empty">
+          <h2>주요 불만 요약</h2>
+          <p>아직 비어 있어요. 불만 분류가 끝나면 이 게임에서 많이 나온 불만을 짧게 정리할게요.</p>
+        </section>
+        <section class="empty">
+          <h2>의견</h2>
+          <p>아직 비어 있어요. 사이트를 공개한 뒤 이 게임에 대한 의견을 남길 수 있어요.</p>
+        </section>
       </div>
     </div>
   </template>

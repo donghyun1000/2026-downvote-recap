@@ -12,10 +12,9 @@ const SORTS = {
   high: ['추천 비율 높은 순', (a, b) => b.rate - a.rate],
   low: ['추천 비율 낮은 순', (a, b) => a.rate - b.rate],
 }
-const early = (g) => (g.early_access ? '예' : '아니요')
 const FILTERS = [
   { key: 'kind', name: '종류', of: (g) => g.kind, options: genre.kinds.map((k) => k.name) },
-  { key: 'early', name: '앞서 해보기', of: early, options: ['예', '아니요'] },
+  { key: 'early', name: '앞서 해보기', of: (g) => (g.early_access ? '예' : '아니요'), options: ['예', '아니요'] },
   { key: 'korean', name: '한국어 지원', of: (g) => g.korean, options: [...new Set(genre.games.map((g) => g.korean))].sort() },
 ]
 
@@ -50,30 +49,27 @@ const kind = computed(() => genre.kinds.find((k) => k.name === query.value.kind)
       </label>
     </form>
 
-    <section class="card">
+    <section>
       <div class="found">
         <h2 role="status">게임 {{ found.length }}개</h2>
         <p v-if="kind" class="note">{{ kind.name }} 전체 {{ kind.games }}개의 평균 추천 비율 {{ pct(kind.recommended.rate) }}, 95% 구간 {{ ci(kind.recommended) }} <span v-if="kind.small" class="tag">참고만</span></p>
       </div>
-      <table v-if="found.length" class="data games">
-        <thead>
-          <tr>
-            <th scope="col">게임</th><th scope="col" class="desk left">종류</th><th scope="col" class="desk left">처음 나온 날</th>
-            <th scope="col" class="desk left">앞서 해보기</th><th scope="col" class="desk left">한국어 지원</th><th scope="col">리뷰 수</th><th scope="col">추천 비율</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="g in found" :key="g.appid">
-            <th scope="row">
+      <template v-if="found.length">
+        <div class="game head" aria-hidden="true"><span>게임</span><span>리뷰 수</span><span>추천 비율</span></div>
+        <ul class="games">
+          <li v-for="g in found" :key="g.appid" class="game">
+            <div class="who">
               <RouterLink :to="`/games/${g.appid}`">{{ g.name }}</RouterLink>
-              <small class="phone">{{ g.kind }}, {{ g.early_access ? '앞서\u00a0해보기' : '정식\u00a0출시' }}, 한국어 {{ g.korean === '없음' ? '없음' : '있음' }}</small>
-            </th>
-            <td class="desk left">{{ g.kind }}</td><td class="desk left">{{ g.released }}</td><td class="desk left">{{ early(g) }}</td><td class="desk left">{{ g.korean }}</td>
-            <td>{{ num(g.recommended.total) }}건</td>
-            <td><b>{{ pct(g.recommended.rate) }}</b> <span v-if="g.recommended.small" class="tag">참고만</span><RateBar :stat="g.recommended" /></td>
-          </tr>
-        </tbody>
-      </table>
+              <div class="tags">
+                <span class="tag">{{ g.kind }}</span><span class="tag">{{ g.early_access ? '앞서 해보기' : '정식 출시' }}</span><span class="tag">한국어 {{ g.korean }}</span>
+                <small class="desk">처음 나온 날 {{ g.released }}</small>
+              </div>
+            </div>
+            <span><span class="hidden">리뷰 수 </span>{{ num(g.recommended.total) }}건</span>
+            <div class="rate-of"><span class="hidden">추천 비율 </span><span v-if="g.recommended.small" class="tag">참고만</span> <b>{{ pct(g.recommended.rate) }}</b><RateBar :stat="g.recommended" /></div>
+          </li>
+        </ul>
+      </template>
       <div v-else style="margin-top: 12px">
         <p>조건에 맞는 게임이 없어요.</p>
         <button type="button" class="button" style="margin-top: 12px" @click="router.replace({ query: {} })">조건 지우기</button>

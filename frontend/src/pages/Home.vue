@@ -46,9 +46,9 @@ const definition = Object.fromEntries(genre.categories.map((c) => [c.name, c.def
           <RouterLink class="card" :to="{ path: '/games', query: { kind: k.name } }">
             <h3>{{ k.name }} <span v-if="k.small" class="tag">참고만</span></h3>
             <small>게임 {{ k.games }}개, 리뷰 {{ num(k.recommended.total) }}건</small>
-            <span>추천 비율 <b>{{ pct(k.recommended.rate) }}</b></span>
+            <span>추천 비율 <b class="good">{{ pct(k.recommended.rate) }}</b></span>
             <RateBar :stat="k.recommended" />
-            <span>많이 나온 불만 <span v-if="genre.sample" class="tag">예시</span><br /><b>{{ ranked(k.complaints, 'mentioned')[0].name }}</b> {{ pct(ranked(k.complaints, 'mentioned')[0].mentioned.rate) }}</span>
+            <span>많이 나온 불만 <span v-if="genre.sample" class="tag">예시</span><br /><b>{{ ranked(k.complaints, 'mentioned')[0].name }}</b> <b class="bad">{{ pct(ranked(k.complaints, 'mentioned')[0].mentioned.rate) }}</b></span>
             <span class="go">게임 {{ k.games }}개 보기</span>
           </RouterLink>
         </li>
