@@ -44,9 +44,17 @@ cd backend
 
 서버를 켜고 http://127.0.0.1:8000/api/games/ 를 열면 됩니다. 테스트는 `../venv/Scripts/python manage.py test`로 실행합니다.
 
-### 대시보드
+### 사이트
 
-분석 결과를 한 페이지로 보여 주는 화면입니다(Vue 3, Vite). 계산이 끝난 `frontend/public/data.json`만 읽어서 서버와 DB 없이 열립니다. Node.js 22.12 이상이 필요합니다.
+분석 결과를 여러 화면으로 보여 줍니다(Vue 3, vue-router, Vite). 계산이 끝난 `frontend/public/`의 두 파일만 읽어서 서버와 DB 없이 열립니다. Node.js 22.12 이상이 필요합니다.
+
+| 화면 | 주소 | 읽는 파일 |
+|---|---|---|
+| 메인, 대시보드, 게임 목록, 게임 상세 | `#/`, `#/dashboard`, `#/games`, `#/games/{appid}` | `genre.json` |
+| 사례 분석(서브노티카 2) | `#/case` | `data.json` |
+| 커뮤니티(준비 중), 분석 방법 | `#/community`, `#/method` | `genre.json` |
+
+**지금 장르 분석의 불만 숫자는 난수로 만든 예시입니다.** 게임 정보, 리뷰 수, 추천 비율은 실제 값입니다.
 
 ```bash
 cd frontend
@@ -55,7 +63,13 @@ npm run dev      # 개발용으로 열기
 npm run build    # 배포할 파일을 dist/에 만들기
 ```
 
-숫자가 바뀌면 `backend/`에서 `data.json`을 다시 만듭니다. 먼저 `import_reviews`로 한국어와 영어 표본을, `import_labels`로 `qwen4-v2`, `qwen4-v2-영어`, `정답-100`, `정답-100-1차`를 DB에 넣어야 합니다.
+장르 분석 파일은 프로젝트 폴더에서 만듭니다. `data/games_2026.xlsx`와 `data/reviews_2026/`이 필요합니다.
+
+```bash
+venv/Scripts/python export_genre.py --sample    # 불만은 예시로 채운 genre.json
+```
+
+사례 분석의 숫자가 바뀌면 `backend/`에서 `data.json`을 다시 만듭니다. 먼저 `import_reviews`로 한국어와 영어 표본을, `import_labels`로 `qwen4-v2`, `qwen4-v2-영어`, `정답-100`, `정답-100-1차`를 DB에 넣어야 합니다.
 
 ```bash
 ../venv/Scripts/python manage.py export_dashboard
@@ -73,8 +87,8 @@ npm run build    # 배포할 파일을 dist/에 만들기
 - 데이터는 있는 그대로 제공하며 정확성을 보증하지 않습니다.
 - 리뷰 원문은 대한민국에 있는 제 컴퓨터에만 보관합니다. 원문과 DB는 `data/`에만 두고 저장소에 올리지 않습니다.
 - 작성자의 Steam ID와 프로필은 저장하지 않습니다.
-- 대시보드에는 리뷰 원문과 작성자 정보를 싣지 않고, 방문자 정보를 따로 모으지도 않습니다.
-- 추천 여부는 2026-12-26에 모은 시점의 값입니다. 작성자가 나중에 바꿨을 수 있습니다.
+- 사이트에는 리뷰 원문과 작성자 정보를 싣지 않고, 방문자 정보를 따로 모으지도 않습니다.
+- 추천 여부는 모은 시점의 값입니다(사례 분석은 2026-12-26). 작성자가 나중에 바꿨을 수 있습니다.
 - Steam은 Valve Corporation의 상표입니다.
 
 ## 가설 기록

@@ -1,0 +1,77 @@
+<script setup>
+import { computed } from 'vue'
+import { ci, num, pct, ranked } from '../format'
+import MonthlyChart from '../MonthlyChart.vue'
+import RateRow from '../RateRow.vue'
+import NotFound from './NotFound.vue'
+
+const props = defineProps({ genre: Object, appid: String })
+
+const CASE = 1962700 // 사례 분석을 한 서브노티카 2
+const game = computed(() => props.genre.games.find((g) => String(g.appid) === props.appid))
+const kind = computed(() => props.genre.kinds.find((k) => k.name === game.value.kind))
+const complaints = computed(() => ranked(game.value.complaints, 'mentioned')
+  .map((c) => ({ ...c, average: kind.value.complaints.find((k) => k.name === c.name).mentioned.rate })))
+const max = computed(() => Math.ceil(Math.max(...complaints.value.flatMap((c) => [c.mentioned.high, c.average])) / 10) * 10)
+</script>
+
+<template>
+  <NotFound v-if="!game" />
+  <template v-else>
+    <RouterLink class="back" to="/games">게임 목록으로</RouterLink>
+    <div class="title">
+      <div>
+        <h1>{{ game.name }}</h1>
+        <dl class="facts">
+          <div><dt>종류</dt><dd>{{ game.kind }}</dd></div>
+          <div><dt>처음 나온 날</dt><dd>{{ game.released }}</dd></div>
+          <div><dt>앞서 해보기</dt><dd>{{ game.early_access ? '예' : '아니요' }}</dd></div>
+          <div><dt>한국어 지원</dt><dd>{{ game.korean }}</dd></div>
+        </dl>
+      </div>
+      <a class="button" :href="`https://store.steampowered.com/app/${game.appid}/`">Steam에서 보기</a>
+    </div>
+
+    <div class="stack">
+      <div class="split flip">
+        <section class="card">
+          <h2>추천 비율</h2>
+          <p class="big">{{ pct(game.recommended.rate) }} <span v-if="game.recommended.small" class="tag">참고만</span></p>
+          <small>한국어 리뷰 {{ num(game.recommended.total) }}건, 95% 구간 {{ ci(game.recommended) }}</small>
+          <ul class="rates">
+            <RateRow :stat="kind.recommended" :count="kind.recommended.total" :few="kind.small">{{ kind.name }} {{ kind.games }}개 평균</RateRow>
+            <RateRow :stat="genre.overall.recommended" :count="genre.overall.recommended.total">전체 {{ genre.overall.games }}개 평균</RateRow>
+          </ul>
+          <p v-if="game.appid === CASE" style="margin-top: 20px"><RouterLink to="/case">5월 논란을 다룬 사례 분석 보기</RouterLink></p>
+        </section>
+        <section class="card">
+          <h2>월별 추천 비율</h2>
+          <MonthlyChart :months="game.months" :min="genre.min_reviews" />
+        </section>
+      </div>
+
+      <div class="split">
+        <section class="card">
+          <h2>불만 순위 <span v-if="genre.sample" class="tag">예시</span></h2>
+          <p class="note">그 불만을 쓴 리뷰의 비율이에요. 세로선은 {{ kind.name }} {{ kind.games }}개의 평균이고, 이 게임도 들어 있어요. <span v-if="kind.small" class="tag">평균은 참고만</span></p>
+          <ol class="rates wide">
+            <RateRow v-for="c in complaints" :key="c.name" :stat="c.mentioned" :count="c.mentioned.count" :max="max" bad :mark="c.average" :few="c.mentioned.small">
+              {{ c.name }}
+              <template #more><br />같은 종류 평균 {{ pct(c.average) }}</template>
+            </RateRow>
+          </ol>
+        </section>
+        <div class="slots">
+          <section class="empty">
+            <h2>주요 불만 요약</h2>
+            <p>아직 비어 있어요. 불만 분류가 끝나면 이 게임에서 많이 나온 불만을 짧게 정리할게요.</p>
+          </section>
+          <section class="empty">
+            <h2>의견</h2>
+            <p>아직 비어 있어요. 사이트를 공개한 뒤 이 게임에 대한 의견을 남길 수 있어요.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </template>
+</template>

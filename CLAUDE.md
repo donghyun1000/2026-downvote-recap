@@ -46,7 +46,11 @@
 
 - 루트의 `*.py`: 수집과 분석. 결과 표와 그래프는 `results/`
 - `backend/`: Django 읽기 전용 API. 구조는 `docs/ERD.md`, 주소는 `docs/API.md`
-- `frontend/`: Vue 3 대시보드. `manage.py export_dashboard`로 만든 `frontend/public/data.json`만 읽는다
+- `frontend/`: Vue 3 사이트. 화면은 `src/pages/`, 주소는 `src/main.js`(GitHub Pages라서 해시 주소)
+  - 사례 분석(`#/case`)은 `manage.py export_dashboard`로 만든 `frontend/public/data.json`을 읽고, 스타일은 `src/case.css`에 따로 둔다
+  - 나머지 화면은 `export_genre.py --sample`로 만든 `frontend/public/genre.json`을 읽는다. 지금 불만 숫자는 난수로 만든 예시라서 결과처럼 쓰지 않는다
+  - 종류와 전체 비율은 게임별 비율의 평균(`stats.py`의 `average`). 리뷰 30건 미만이거나 게임이 2개뿐인 종류에는 '참고만'을 붙인다
+  - 빨강은 불만, 파랑은 추천에만 쓴다(사례 분석의 언어 색은 예외)
 - 통계 계산은 `backend/reviews/stats.py`를 함께 쓴다
 - LLM 분류: `classify_llm.py`. 내 컴퓨터의 Qwen4만 쓰고, 리뷰 원문을 바깥 API로 보내지 않는다. 방법은 `docs/LLM.md`
 - 프롬프트는 `data/dev_30.csv`로만 고친다. `data/gold_200.xlsx`는 마지막 평가에만 쓴다

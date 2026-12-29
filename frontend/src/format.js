@@ -1,3 +1,5 @@
+export const GITHUB = 'https://github.com/donghyun1000/steam-patchnote'
+
 export const LANGUAGES = {
   koreana: { name: '한국어', color: 'var(--ko)' },
   english: { name: '영어', color: 'var(--en)' },
@@ -9,6 +11,13 @@ export const whole = (v) => `${Math.round(v)}%`
 export const pct = (v) => (v === null ? '없음' : `${v.toFixed(1)}%`)
 export const ci = (s) => (s.low === null ? '없음' : `${s.low.toFixed(1)}~${s.high.toFixed(1)}`)
 export const num = (v) => v.toLocaleString('ko-KR')
+
+/** 좁은 칸에서 가운뎃점 뒤로 줄을 바꿀 수 있게 한다 */
+export const soft = (s) => s.replaceAll('·', '·\u200b')
+
+/** 불만을 key의 비율이 높은 순으로. up이면 낮은 순. '기타'는 늘 마지막 */
+export const ranked = (complaints, key, up = false) =>
+  [...complaints].sort((a, b) => (a.name === '기타') - (b.name === '기타') || (up ? 1 : -1) * (a[key].rate - b[key].rate))
 
 /** '2026-05-18' → '5/18' */
 export const day = (date) => date.split('-').slice(1).map(Number).join('/')
