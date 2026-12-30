@@ -9,10 +9,11 @@ import Dashboard from './pages/Dashboard.vue'
 import GameDetail from './pages/GameDetail.vue'
 import Games from './pages/Games.vue'
 import Home from './pages/Home.vue'
+import Login from './pages/Login.vue'
 import Method from './pages/Method.vue'
 import NotFound from './pages/NotFound.vue'
 
-const SITE = '생존 게임 불만 분석'
+const SITE = '생존 패치노트'
 
 async function load(name) {
   const response = await fetch(import.meta.env.BASE_URL + name)
@@ -29,11 +30,12 @@ try {
     scrollBehavior: (to, from, saved) => saved ?? (to.path === from.path ? false : { top: 0 }),
     routes: [
       { path: '/', component: Home, props },
-      { path: '/dashboard', component: Dashboard, props, meta: { title: '불만 대시보드' } },
+      { path: '/dashboard', component: Dashboard, props, meta: { title: '대시보드' } },
       { path: '/games', component: Games, props, meta: { title: '게임 목록' } },
       { path: '/games/:appid', component: GameDetail, props: (route) => ({ genre, appid: route.params.appid }) },
       { path: '/case', component: CaseStudy, props: { data }, meta: { title: '사례 분석: 서브노티카 2', real: true } },
-      { path: '/community', component: Community, meta: { title: '커뮤니티' } },
+      { path: '/community', component: Community, props, meta: { title: '커뮤니티' } },
+      { path: '/login', component: Login, meta: { title: '로그인' } },
       { path: '/method', component: Method, props, meta: { title: '분석 방법' } },
       { path: '/:rest(.*)*', component: NotFound, meta: { title: '없는 주소' } },
     ],

@@ -5,7 +5,7 @@ import PlotBox from './PlotBox.vue'
 
 const props = defineProps({ months: Array, min: Number })
 
-const H = 280
+const H = 240
 const M = { top: 14, bottom: 48, left: 46 }
 const LABEL = 58 // 달 이름과 건수가 겹치지 않는 폭
 
@@ -42,7 +42,7 @@ const tips = computed(() => props.months.map((m) => ({
       </template>
     </g>
   </PlotBox>
-  <p class="note">세로선은 95% 신뢰구간이에요. 속이 빈 점은 리뷰가 {{ min }}건보다 적어 참고만 하는 달이에요.</p>
+  <p class="note">속이 빈 점은 리뷰가 {{ min }}건보다 적은 달</p>
 
   <details>
     <summary>표로 보기</summary>

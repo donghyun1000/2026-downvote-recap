@@ -16,11 +16,11 @@ const rare = scores.filter((s) => s.gold < RARE).map((s) => s.name)
 
 <template>
   <h1>분석 방법</h1>
-  <p class="lead">어떤 리뷰를 모았고, 불만을 어떻게 나누고 계산했는지 적었어요.</p>
+  
 
   <div class="stack">
-    <section class="card">
-      <h2>데이터</h2>
+    <details class="card fold">
+      <summary><h2>데이터</h2></summary>
       <ul class="text">
         <li>2026년에 Steam에 처음 나온 생존 게임 {{ genre.games.length }}개예요. '생존' 태그가 다섯 번째 안에 있고, 전체 리뷰와 한국어 리뷰가 각각 30건 이상인 게임에서 골랐어요. 2026년보다 먼저 쓴 리뷰가 있는 게임은 뺐어요.</li>
         <li>Steam Web API로 한국어 리뷰 {{ num(genre.overall.recommended.total) }}건을 모았어요. 2026년에 쓴 리뷰이고, 가장 최근 리뷰는 {{ genre.last_review }}에 올라왔어요.</li>
@@ -28,10 +28,10 @@ const rare = scores.filter((s) => s.gold < RARE).map((s) => s.name)
         <li>리뷰 원문과 작성자 정보는 이 사이트에 싣지 않아요.</li>
         <li v-if="genre.sample"><b>지금 보이는 불만 숫자는 난수로 만든 예시예요.</b> 게임 정보, 리뷰 수, 추천 비율은 실제 값이에요.</li>
       </ul>
-    </section>
+    </details>
 
-    <section class="card">
-      <h2>불만 범주 기준</h2>
+    <details class="card fold">
+      <summary><h2>불만 범주 기준</h2></summary>
       <p class="note">한 리뷰에 불만이 여러 개면 하나씩 모두 셌어요. 그래서 범주별 비율을 더한 값은 비추천 비율과 같지 않아요.</p>
       <table class="data criteria">
         <thead><tr><th scope="col">범주</th><th scope="col" class="left">이런 불만이에요</th></tr></thead>
@@ -39,12 +39,12 @@ const rare = scores.filter((s) => s.gold < RARE).map((s) => s.name)
           <tr v-for="c in genre.categories" :key="c.name"><th scope="row">{{ c.name }}</th><td>{{ c.definition }}</td></tr>
         </tbody>
       </table>
-      <h3 style="margin-top: 32px">헷갈릴 때의 규칙</h3>
+      <h3 style="margin-top: 2rem">헷갈릴 때의 규칙</h3>
       <ul class="text"><li v-for="r in genre.rules" :key="r">{{ r }}</li></ul>
-    </section>
+    </details>
 
-    <section class="card">
-      <h2>계산 방법</h2>
+    <details class="card fold">
+      <summary><h2>계산 방법</h2></summary>
       <ul class="text">
         <li>불만 비율은 모든 화면에서 전체 리뷰 가운데 그 불만을 쓰고 비추천한 리뷰의 비율이에요. 추천 리뷰에 적힌 불만은 넣지 않았어요.</li>
         <li>대시보드 맨 아래의 추천 비율만 다르게 계산했어요. 그 불만을 쓴 리뷰를 추천과 비추천 모두 모아서, 그중 추천한 비율을 구했어요.</li>
@@ -53,10 +53,10 @@ const rare = scores.filter((s) => s.gold < RARE).map((s) => s.name)
         <li>리뷰가 {{ genre.min_reviews }}건보다 적거나 게임이 2개뿐인 종류에는 '참고만'이라고 적었어요.</li>
         <li v-if="weak.length">분류 정확도가 낮은 불만({{ weak.join(', ') }})에도 '참고만'을 붙였고, 메인 화면의 순위에서는 뺐어요.</li>
       </ul>
-    </section>
+    </details>
 
-    <section v-if="accuracy" class="card">
-      <h2>분류 정확도</h2>
+    <details v-if="accuracy" class="card fold">
+      <summary><h2>분류 정확도</h2></summary>
       <ul class="text">
         <li>불만은 제 컴퓨터에서 실행한 Qwen4-35B-A3B로 나눴어요. 정답은 이 모델을 평가할 때만 썼어요.</li>
         <li>정답은 리뷰 {{ accuracy.labels.total }}건이에요. 1차 라벨링은 본인, 2차 검토는 AI, 답이 갈린 {{ accuracy.labels.split }}건은 본인이 최종 결정했어요. 애매한 {{ accuracy.labels.total - accuracy.final.reviews }}건은 채점에서 뺐어요.</li>
@@ -76,10 +76,10 @@ const rare = scores.filter((s) => s.gold < RARE).map((s) => s.name)
           </tr>
         </tbody>
       </table>
-    </section>
+    </details>
 
-    <section class="card">
-      <h2>한계</h2>
+    <details class="card fold">
+      <summary><h2>한계</h2></summary>
       <ul class="text">
         <li>불만과 비추천이 함께 나온다는 것만 보여 줘요. 그 불만 때문에 비추천했다고 증명하지는 못해요.</li>
         <li>리뷰를 쓴 사람의 의견이에요. 리뷰를 쓰지 않은 유저의 생각은 알 수 없어요.</li>
@@ -87,17 +87,17 @@ const rare = scores.filter((s) => s.gold < RARE).map((s) => s.name)
         <li>게임 수가 적은 종류는 게임 한두 개에 따라 결과가 크게 달라져요.</li>
         <li>사례 분석은 먼저 만든 다른 기준으로 불만을 나눴고 모은 날도 달라서, 숫자를 바로 비교할 수 없어요.</li>
       </ul>
-    </section>
+    </details>
 
-    <section class="card">
-      <h2>Steam 안내문</h2>
+    <details class="card fold">
+      <summary><h2>Steam 안내문</h2></summary>
       <ul class="text">
         <li>Steam Web API로 모은 데이터를 써요. Valve, Steam, 게임 개발사와 관련이 없고 승인받은 것도 아니에요.</li>
         <li>데이터는 있는 그대로 제공하며 정확성을 보증하지 않아요.</li>
         <li>이 사이트가 방문자 정보를 따로 모으지 않아요.</li>
         <li>Steam은 Valve Corporation의 상표예요.</li>
       </ul>
-      <p style="margin-top: 16px"><a :href="GITHUB">GitHub에서 코드 보기</a></p>
-    </section>
+      <p style="margin-top: 1rem"><a :href="GITHUB">GitHub에서 코드 보기</a></p>
+    </details>
   </div>
 </template>

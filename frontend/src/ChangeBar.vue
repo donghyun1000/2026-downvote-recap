@@ -42,7 +42,7 @@ const tips = computed(() => parts.value.map((p) => ({
 
   <PlotBox v-slot="{ width: w, at }" label="떨어진 추천 비율을 세 부분으로 나눈 막대" :height="H" :tips="tips" :x="x" :pick="pick" :tip-top="() => H + 8">
     <g v-for="(p, i) in parts" :key="p.code">
-      <rect :x="left(i, w) + 0.5" :y="BAR.top + 0.5" :width="inner(i, w) - 1" :height="BAR.height - 1" rx="2" :fill="p.color" :stroke="p.edge ?? p.color" />
+      <rect :x="left(i, w) + 0.5" :y="BAR.top + 0.5" :width="inner(i, w) - 1" :height="BAR.height - 1" rx="8" :fill="p.color" :stroke="p.edge ?? p.color" />
       <rect v-if="at === i" :x="left(i, w)" :y="H - 4" :width="inner(i, w)" height="4" fill="var(--title)" />
       <text v-if="size(i, w) > 70" class="value" :x="left(i, w)" y="16">{{ p.size.toFixed(1) }}%p</text>
     </g>
