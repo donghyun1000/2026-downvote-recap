@@ -1,0 +1,276 @@
+{
+  "labels": {
+    "total": 150,
+    "split": 50
+  },
+  "final": {
+    "reviews": 148,
+    "overall": {
+      "gold": 181,
+      "predicted": 172,
+      "precision": 79.7,
+      "recall": 75.7,
+      "f1": 77.6,
+      "low": 72.6,
+      "high": 82.6
+    },
+    "categories": [
+      {
+        "name": "콘텐츠·스토리",
+        "gold": 33,
+        "predicted": 31,
+        "precision": 80.6,
+        "recall": 75.8,
+        "f1": 78.1,
+        "low": 65.5,
+        "high": 88.1,
+        "weak": false
+      },
+      {
+        "name": "전투·밸런스",
+        "gold": 34,
+        "predicted": 35,
+        "precision": 74.3,
+        "recall": 76.5,
+        "f1": 75.4,
+        "low": 62.5,
+        "high": 86.1,
+        "weak": false
+      },
+      {
+        "name": "반복 작업",
+        "gold": 16,
+        "predicted": 10,
+        "precision": 100.0,
+        "recall": 62.5,
+        "f1": 76.9,
+        "low": 55.6,
+        "high": 92.9,
+        "weak": false
+      },
+      {
+        "name": "편의성·조작",
+        "gold": 28,
+        "predicted": 27,
+        "precision": 96.3,
+        "recall": 92.9,
+        "f1": 94.5,
+        "low": 87.5,
+        "high": 100.0,
+        "weak": false
+      },
+      {
+        "name": "버그·오류",
+        "gold": 16,
+        "predicted": 17,
+        "precision": 88.2,
+        "recall": 93.8,
+        "f1": 90.9,
+        "low": 77.8,
+        "high": 100.0,
+        "weak": false
+      },
+      {
+        "name": "최적화",
+        "gold": 8,
+        "predicted": 7,
+        "precision": 100.0,
+        "recall": 87.5,
+        "f1": 93.3,
+        "low": 75.0,
+        "high": 100.0,
+        "weak": false
+      },
+      {
+        "name": "서버·멀티플레이",
+        "gold": 11,
+        "predicted": 7,
+        "precision": 100.0,
+        "recall": 63.6,
+        "f1": 77.8,
+        "low": 47.1,
+        "high": 94.7,
+        "weak": false
+      },
+      {
+        "name": "가격·과금",
+        "gold": 6,
+        "predicted": 14,
+        "precision": 42.9,
+        "recall": 100.0,
+        "f1": 60.0,
+        "low": 26.7,
+        "high": 81.8,
+        "weak": true
+      },
+      {
+        "name": "한국어 지원",
+        "gold": 7,
+        "predicted": 8,
+        "precision": 87.5,
+        "recall": 100.0,
+        "f1": 93.3,
+        "low": 72.7,
+        "high": 100.0,
+        "weak": false
+      },
+      {
+        "name": "운영·소통",
+        "gold": 6,
+        "predicted": 9,
+        "precision": 44.4,
+        "recall": 66.7,
+        "f1": 53.3,
+        "low": 15.4,
+        "high": 80.0,
+        "weak": true
+      },
+      {
+        "name": "기타",
+        "gold": 16,
+        "predicted": 7,
+        "precision": 57.1,
+        "recall": 25.0,
+        "f1": 34.8,
+        "low": 7.7,
+        "high": 58.8,
+        "weak": true
+      }
+    ]
+  },
+  "first": {
+    "reviews": 146,
+    "overall": {
+      "gold": 156,
+      "predicted": 172,
+      "precision": 69.2,
+      "recall": 76.3,
+      "f1": 72.6,
+      "low": 66.7,
+      "high": 78.1
+    },
+    "categories": [
+      {
+        "name": "콘텐츠·스토리",
+        "gold": 23,
+        "predicted": 31,
+        "precision": 64.5,
+        "recall": 87.0,
+        "f1": 74.1,
+        "low": 58.8,
+        "high": 85.7,
+        "weak": false
+      },
+      {
+        "name": "전투·밸런스",
+        "gold": 27,
+        "predicted": 35,
+        "precision": 62.9,
+        "recall": 81.5,
+        "f1": 71.0,
+        "low": 56.6,
+        "high": 82.7,
+        "weak": false
+      },
+      {
+        "name": "반복 작업",
+        "gold": 14,
+        "predicted": 10,
+        "precision": 80.0,
+        "recall": 57.1,
+        "f1": 66.7,
+        "low": 40.0,
+        "high": 85.7,
+        "weak": false
+      },
+      {
+        "name": "편의성·조작",
+        "gold": 26,
+        "predicted": 27,
+        "precision": 88.9,
+        "recall": 92.3,
+        "f1": 90.6,
+        "low": 81.5,
+        "high": 98.0,
+        "weak": false
+      },
+      {
+        "name": "버그·오류",
+        "gold": 12,
+        "predicted": 17,
+        "precision": 70.6,
+        "recall": 100.0,
+        "f1": 82.8,
+        "low": 64.5,
+        "high": 96.0,
+        "weak": false
+      },
+      {
+        "name": "최적화",
+        "gold": 9,
+        "predicted": 7,
+        "precision": 85.7,
+        "recall": 66.7,
+        "f1": 75.0,
+        "low": 42.8,
+        "high": 95.2,
+        "weak": false
+      },
+      {
+        "name": "서버·멀티플레이",
+        "gold": 9,
+        "predicted": 7,
+        "precision": 85.7,
+        "recall": 66.7,
+        "f1": 75.0,
+        "low": 40.0,
+        "high": 94.7,
+        "weak": false
+      },
+      {
+        "name": "가격·과금",
+        "gold": 6,
+        "predicted": 14,
+        "precision": 42.9,
+        "recall": 100.0,
+        "f1": 60.0,
+        "low": 28.6,
+        "high": 82.4,
+        "weak": true
+      },
+      {
+        "name": "한국어 지원",
+        "gold": 7,
+        "predicted": 8,
+        "precision": 87.5,
+        "recall": 100.0,
+        "f1": 93.3,
+        "low": 72.7,
+        "high": 100.0,
+        "weak": false
+      },
+      {
+        "name": "운영·소통",
+        "gold": 5,
+        "predicted": 9,
+        "precision": 44.4,
+        "recall": 80.0,
+        "f1": 57.1,
+        "low": 16.7,
+        "high": 85.7,
+        "weak": true
+      },
+      {
+        "name": "기타",
+        "gold": 18,
+        "predicted": 7,
+        "precision": 57.1,
+        "recall": 22.2,
+        "f1": 32.0,
+        "low": 8.0,
+        "high": 55.6,
+        "weak": true
+      }
+    ]
+  }
+}
