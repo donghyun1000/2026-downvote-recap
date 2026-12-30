@@ -54,7 +54,7 @@ cd backend
 | 사례 분석(서브노티카 2) | `#/case` | `data.json` |
 | 커뮤니티(준비 중), 분석 방법 | `#/community`, `#/method` | `genre.json` |
 
-**지금 장르 분석의 불만 숫자는 난수로 만든 예시입니다.** 게임 정보, 리뷰 수, 추천 비율은 실제 값입니다.
+장르 분석의 불만은 Qwen4가 분류한 결과입니다. 정답 148건과 비교한 전체 F1은 77.6이고, AI가 2차 검토를 하기 전의 1차 정답 기준으로는 72.6입니다. 정확도가 낮은 범주(가격·과금, 운영·소통, 기타)에는 '참고만'을 붙였습니다. 자세한 내용은 [평가 결과](docs/LLM.md#평가-결과-v33)에 있습니다.
 
 ```bash
 cd frontend
@@ -63,10 +63,11 @@ npm run dev      # 개발용으로 열기
 npm run build    # 배포할 파일을 dist/에 만들기
 ```
 
-장르 분석 파일은 프로젝트 폴더에서 만듭니다. `data/games_2026.xlsx`와 `data/reviews_2026/`이 필요합니다.
+장르 분석 파일은 프로젝트 폴더에서 만듭니다. `data/`의 `games_2026.xlsx`, `reviews_2026/`, `llm_genre_v3.3.csv`와 정답 파일이 필요합니다.
 
 ```bash
-venv/Scripts/python export_genre.py --sample    # 불만은 예시로 채운 genre.json
+venv/Scripts/python evaluate_genre.py    # 분류 정확도
+venv/Scripts/python export_genre.py      # genre.json. --sample을 붙이면 불만을 난수 예시로 채운다
 ```
 
 사례 분석의 숫자가 바뀌면 `backend/`에서 `data.json`을 다시 만듭니다. 먼저 `import_reviews`로 한국어와 영어 표본을, `import_labels`로 `qwen4-v2`, `qwen4-v2-영어`, `정답-100`, `정답-100-1차`를 DB에 넣어야 합니다.
