@@ -88,7 +88,7 @@ main:focus { outline: none; }
 .rate .name { font-weight: 500; }
 @media (min-width: 800px) {
   .wide .rate { grid-template-columns: 200px minmax(0, 1fr) 56px 176px; gap: 0 16px; align-items: center; }
-  .wide.long .rate { grid-template-columns: 344px minmax(0, 1fr) 56px 176px; } /* 설명이 한 줄에 들어가야 줄 간격이 같다 */
+  .wide.long .rate { grid-template-columns: minmax(0, 376px) minmax(160px, 1fr) 56px 176px; } /* 설명이 한 줄에 들어가야 줄 간격이 같다 */
   .wide .rate .bar { grid-area: 1 / 2; }
   .wide .rate small { grid-column: auto; }
   .detail .wide .rate { grid-template-columns: 128px minmax(0, 1fr) 56px 176px; gap: 0 16px; }
@@ -164,7 +164,7 @@ li.game:hover .bar { background: var(--card); }
 
 /* 분석 방법 */
 .text { display: grid; gap: 8px; margin-top: 16px; padding-left: 16px; }
-.criteria { margin-top: 16px; }
+.criteria, .scores { margin-top: 16px; }
 .data.criteria td, .data.criteria .left { text-align: left; }
 .data.criteria th:first-child { width: 150px; }
 

@@ -15,9 +15,17 @@ export const num = (v) => v.toLocaleString('ko-KR')
 /** 좁은 칸에서 가운뎃점 뒤로 줄을 바꿀 수 있게 한다 */
 export const soft = (s) => s.replaceAll('·', '·\u200b')
 
-/** 불만을 key의 비율이 높은 순으로. up이면 낮은 순. '기타'는 늘 마지막 */
-export const ranked = (complaints, key, up = false) =>
-  [...complaints].sort((a, b) => (a.name === '기타') - (b.name === '기타') || (up ? 1 : -1) * (a[key].rate - b[key].rate))
+/** 분류 정확도가 낮은 불만의 이름. 순위에 넣지 않고 '참고만'을 붙인다 */
+export const weakNames = (genre) => genre.categories.filter((c) => c.weak).map((c) => c.name)
+
+/** 불만을 key의 비율이 높은 순으로. up이면 낮은 순. weak에 든 불만과 '기타'는 맨 뒤 */
+export const ranked = (complaints, key, weak = [], up = false) => {
+  const last = (c) => c.name === '기타' || weak.includes(c.name)
+  return [...complaints].sort((a, b) => last(a) - last(b) || (up ? 1 : -1) * (a[key].rate - b[key].rate))
+}
+
+/** 게임이 적어서 평균이 크게 흔들리는 종류인지 */
+export const fewGames = (kind) => kind.games < 5
 
 /** '2026-05-18' → '5/18' */
 export const day = (date) => date.split('-').slice(1).map(Number).join('/')

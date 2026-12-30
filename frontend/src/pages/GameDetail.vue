@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue'
-import { ci, num, pct, ranked } from '../format'
+import { ci, fewGames, num, pct, ranked, weakNames } from '../format'
 import MonthlyChart from '../MonthlyChart.vue'
 import RateRow from '../RateRow.vue'
 import NotFound from './NotFound.vue'
@@ -10,9 +10,10 @@ const props = defineProps({ genre: Object, appid: String })
 const CASE = 1962700 // 사례 분석을 한 서브노티카 2
 const game = computed(() => props.genre.games.find((g) => String(g.appid) === props.appid))
 const kind = computed(() => props.genre.kinds.find((k) => k.name === game.value.kind))
-const complaints = computed(() => ranked(game.value.complaints, 'mentioned')
-  .map((c) => ({ ...c, average: kind.value.complaints.find((k) => k.name === c.name).mentioned.rate })))
-const max = computed(() => Math.ceil(Math.max(...complaints.value.flatMap((c) => [c.mentioned.high, c.average])) / 10) * 10)
+const weak = weakNames(props.genre)
+const complaints = computed(() => ranked(game.value.complaints, 'against', weak)
+  .map((c) => ({ ...c, average: kind.value.complaints.find((k) => k.name === c.name).against.rate })))
+const max = computed(() => Math.ceil(Math.max(...complaints.value.flatMap((c) => [c.against.high, c.average])) / 10) * 10)
 </script>
 
 <template>
@@ -49,10 +50,13 @@ const max = computed(() => Math.ceil(Math.max(...complaints.value.flatMap((c) =>
         </section>
         <section class="card">
           <h2>불만 순위 <span v-if="genre.sample" class="tag">예시</span></h2>
-          <p class="note">그 불만을 쓴 리뷰의 비율이에요. 세로선은 {{ kind.name }} {{ kind.games }}개의 평균이고, 이 게임도 들어 있어요. <span v-if="kind.small" class="tag">평균은 참고만</span></p>
+          <p class="note">
+            전체 리뷰 가운데 그 불만을 쓰고 비추천한 리뷰의 비율이에요. 세로선은 {{ kind.name }} {{ kind.games }}개의 평균이고, 이 게임도 들어 있어요. <template v-if="fewGames(kind)">게임 수가 적어서 평균이 크게 흔들릴 수 있어요. </template><span v-if="kind.small" class="tag">평균은 참고만</span>
+          </p>
+          <p v-if="weak.length" class="note" style="margin-top: 8px">분류 정확도가 낮은 불만({{ weak.join(', ') }})은 '참고만'을 붙여 맨 아래에 뒀어요.</p>
           <ol class="rates wide">
-            <RateRow v-for="c in complaints" :key="c.name" :stat="c.mentioned" :count="c.mentioned.count" :max="max" bad :mark="c.average" :few="c.mentioned.small">
-              {{ c.name }}
+            <RateRow v-for="c in complaints" :key="c.name" :stat="c.against" :count="c.against.count" :max="max" bad :mark="c.average" :few="c.against.small">
+              {{ c.name }} <span v-if="weak.includes(c.name)" class="tag">참고만</span>
               <template #more><br />같은 종류 평균 {{ pct(c.average) }}</template>
             </RateRow>
           </ol>
@@ -62,7 +66,7 @@ const max = computed(() => Math.ceil(Math.max(...complaints.value.flatMap((c) =>
       <div class="slots">
         <section class="empty">
           <h2>주요 불만 요약</h2>
-          <p>아직 비어 있어요. 불만 분류가 끝나면 이 게임에서 많이 나온 불만을 짧게 정리할게요.</p>
+          <p>아직 비어 있어요. 이 게임에서 많이 나온 불만을 짧게 정리할게요.</p>
         </section>
         <section class="empty">
           <h2>의견</h2>

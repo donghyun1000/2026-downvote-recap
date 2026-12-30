@@ -1,7 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ci, num, pct } from '../format'
+import { ci, fewGames, num, pct } from '../format'
 import RateBar from '../RateBar.vue'
 
 const { genre } = defineProps({ genre: Object })
@@ -52,7 +52,7 @@ const kind = computed(() => genre.kinds.find((k) => k.name === query.value.kind)
     <section>
       <div class="found">
         <h2 role="status">게임 {{ found.length }}개</h2>
-        <p v-if="kind" class="note">{{ kind.name }} 전체 {{ kind.games }}개의 평균 추천 비율 {{ pct(kind.recommended.rate) }}, 95% 구간 {{ ci(kind.recommended) }} <span v-if="kind.small" class="tag">참고만</span></p>
+        <p v-if="kind" class="note">{{ kind.name }} 전체 {{ kind.games }}개의 평균 추천 비율 {{ pct(kind.recommended.rate) }}, 95% 구간 {{ ci(kind.recommended) }}<template v-if="fewGames(kind)">. 게임 수가 적어서 게임 하나에 따라 값이 크게 달라져요.</template> <span v-if="kind.small" class="tag">참고만</span></p>
       </div>
       <template v-if="found.length">
         <div class="game head" aria-hidden="true"><span>게임</span><span>리뷰 수</span><span>추천 비율</span></div>
