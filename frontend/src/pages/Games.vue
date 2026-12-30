@@ -70,9 +70,9 @@ const kind = computed(() => genre.kinds.find((k) => k.name === query.value.kind)
           </li>
         </ul>
       </template>
-      <div v-else style="margin-top: 12px">
+      <div v-else style="margin-top: 16px">
         <p>조건에 맞는 게임이 없어요.</p>
-        <button type="button" class="button" style="margin-top: 12px" @click="router.replace({ query: {} })">조건 지우기</button>
+        <button type="button" class="button" style="margin-top: 16px" @click="router.replace({ query: {} })">조건 지우기</button>
       </div>
     </section>
   </div>

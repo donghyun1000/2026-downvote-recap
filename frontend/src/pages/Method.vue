@@ -29,7 +29,7 @@ const { genre } = defineProps({ genre: Object })
           <tr v-for="c in genre.categories" :key="c.name"><th scope="row">{{ c.name }}</th><td>{{ c.definition }}</td></tr>
         </tbody>
       </table>
-      <h3 style="margin-top: 24px">헷갈릴 때의 규칙</h3>
+      <h3 style="margin-top: 32px">헷갈릴 때의 규칙</h3>
       <ul class="text"><li v-for="r in genre.rules" :key="r">{{ r }}</li></ul>
     </section>
 

@@ -31,15 +31,15 @@ const definition = Object.fromEntries(genre.categories.map((c) => [c.name, c.def
     <section class="card">
       <h2>먼저 고칠 불만 Top 5 <span v-if="genre.sample" class="tag">예시</span></h2>
       <p class="note">비추천 리뷰에 많이 나온 순서예요. 비율은 전체 리뷰 가운데 그 불만을 쓰고 비추천한 리뷰이고, '기타'는 뺐어요.</p>
-      <ol class="rates wide">
+      <ol class="rates wide long">
         <RateRow v-for="c in top" :key="c.name" :stat="c.against" :count="c.against.count" :max="max" bad :few="c.against.count < genre.min_reviews">
           {{ c.name }}<small>{{ definition[c.name] }}</small>
         </RateRow>
       </ol>
-      <p style="margin-top: 20px"><RouterLink to="/dashboard">대시보드에서 모든 불만 보기</RouterLink></p>
+      <p style="margin-top: 32px"><RouterLink to="/dashboard">대시보드에서 모든 불만 보기</RouterLink></p>
     </section>
 
-    <section style="margin-top: 20px">
+    <section style="margin-top: 16px">
       <h2>게임 종류별로 보기</h2>
       <ul class="kinds">
         <li v-for="k in genre.kinds" :key="k.name">
@@ -53,7 +53,7 @@ const definition = Object.fromEntries(genre.categories.map((c) => [c.name, c.def
           </RouterLink>
         </li>
       </ul>
-      <p class="note" style="margin-top: 14px">'참고만'은 게임이 2개뿐이거나 리뷰가 {{ genre.min_reviews }}건보다 적어서 값이 크게 흔들릴 수 있다는 뜻이에요.</p>
+      <p class="note" style="margin-top: 16px">'참고만'은 게임이 2개뿐이거나 리뷰가 {{ genre.min_reviews }}건보다 적어서 값이 크게 흔들릴 수 있다는 뜻이에요.</p>
     </section>
   </div>
 </template>
