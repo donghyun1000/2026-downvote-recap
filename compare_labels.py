@@ -4,6 +4,7 @@
       python compare_labels.py data/llm_v1.csv data/gold_200.xlsx --save
       python compare_labels.py data/llm_genre_v3.2.csv data/dev_genre.csv   2026년 생존 게임
       python compare_labels.py data/llm_genre_v3.2.csv data/dev_sub2.csv    서브노티카 2. 양쪽에 다 있는 범주만 비교한다
+      python compare_labels.py data/llm_all_v4.1.csv data/dev_all.xlsx      2026년 게임 전체
 결과: 화면에 표시. --save를 붙이면 results/score_{분류}_{정답}.csv 로 저장
 
 정밀도 = 있다고 한 것 중 맞은 비율, 재현율 = 실제로 있는 것 중 찾아낸 비율
@@ -18,7 +19,8 @@ from backend.reviews.stats import score
 from sample_gold import MARKS, ROOT, attributes
 
 GENRE = [c['name'] for c in json.loads((ROOT / 'genre_attributes.json').read_text(encoding='utf-8'))['categories']]
-KNOWN = {*(name for name, _ in attributes()), *GENRE}
+ALL = [c['name'] for c in json.loads((ROOT / 'all_attributes.json').read_text(encoding='utf-8'))['categories']]
+KNOWN = {*(name for name, _ in attributes()), *GENRE, *ALL}
 
 
 def read(path):
