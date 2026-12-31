@@ -49,8 +49,8 @@ def pick():
     return pd.concat(parts).sample(frac=1, random_state=SEED).reset_index(drop=True)
 
 
-def write(picked):
-    guide_text = json.loads((ROOT / 'genre_attributes.json').read_text(encoding='utf-8'))
+def write(picked, path=PATH, criteria='genre_attributes.json'):
+    guide_text = json.loads((ROOT / criteria).read_text(encoding='utf-8'))
     names = [(c['name'], c['definition']) for c in guide_text['categories']]
     header = ['번호', 'review_id', '게임', '리뷰', *(n for n, _ in names), *MARKS, '확인']
     check = len(header)
@@ -99,7 +99,7 @@ def write(picked):
             cell.font = Font(name='맑은 고딕', size=11, bold=cell.row == 1 or cell.column == 1)
             cell.alignment = Alignment(vertical='top', wrap_text=True)
     guide.column_dimensions['A'].width, guide.column_dimensions['B'].width = 18, 80
-    book.save(PATH)
+    book.save(path)
 
 
 def main():

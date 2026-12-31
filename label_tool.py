@@ -1,8 +1,10 @@
 """정답 라벨링 화면 (내 컴퓨터에서만 열린다)
 
-실행: python label_tool.py
-      python label_tool.py --review   두 사람의 답이 갈린 리뷰만 다시 본다
-결과: data/gold_genre.xlsx에 바로 저장. 중간에 꺼도 이어서 할 수 있다
+실행: python label_tool.py            생존 게임 정답 (data/gold_genre.xlsx)
+      python label_tool.py --dev      2026년 게임 전체 연습용 (data/dev_all.xlsx, 먼저 sample_all.py)
+      python label_tool.py --all      2026년 게임 전체 정답 (data/gold_all.xlsx)
+      뒤에 --review를 붙이면 두 사람의 답이 갈린 리뷰만 다시 본다
+결과: 위의 파일에 바로 저장. 중간에 꺼도 이어서 할 수 있다
 
 - 저장할 때 엑셀에서 이 파일이 열려 있으면 안 된다
 - 추천 여부와 LLM의 답은 보여 주지 않는다. 보면 판단이 끌려간다
@@ -19,17 +21,20 @@ from pathlib import Path
 from openpyxl import load_workbook
 
 ROOT = Path(__file__).resolve().parent
-PATH = ROOT / 'data' / 'gold_genre.xlsx'
-REVIEW_PATH = ROOT / 'data' / 'gold_genre_review.json'  # 갈린 종류와 이유. 누구의 답인지는 적지 않는다
 REVIEW = '--review' in sys.argv
-PORT = 8771 if REVIEW else 8770
+NAME, CRITERIA_FILE, PORT = (('dev_all', 'all_attributes.json', 8772) if '--dev' in sys.argv else
+                             ('gold_all', 'all_attributes.json', 8774) if '--all' in sys.argv else ('gold_genre', 'genre_attributes.json', 8770))
+PORT += REVIEW
+PATH = ROOT / 'data' / f'{NAME}.xlsx'
+REVIEW_PATH = ROOT / 'data' / f'{NAME}_review.json'  # 갈린 종류와 이유. 누구의 답인지는 적지 않는다
 URL = f'http://127.0.0.1:{PORT}'
-CRITERIA = json.loads((ROOT / 'genre_attributes.json').read_text(encoding='utf-8'))
+CRITERIA = json.loads((ROOT / CRITERIA_FILE).read_text(encoding='utf-8'))
 NONE, UNSURE = '불만 없음', '애매함'
 LABELS = [*((c['name'], c['definition']) for c in CRITERIA['categories']),
           (NONE, '칭찬, 농담, 이유 없는 욕. 내용이 없을 때도'), (UNSURE, '도저히 모르겠을 때. 채점에서 뺀다')]
 NAMES = [name for name, _ in LABELS]
-RULES = ['"무기가 없다", "못 죽인다"는 전투·밸런스', *CRITERIA['rules']]
+KEYS = [*(c.get('key', key) for c, key in zip(CRITERIA['categories'], '1234567890-QWERT')), *'NX']
+RULES = [*(['"무기가 없다", "못 죽인다"는 전투·밸런스'] if NAME == 'gold_genre' else []), *CRITERIA['rules']]
 LOCK = threading.Lock()
 
 
@@ -70,7 +75,7 @@ def save(n, picks):
             raise ValueError('없는 번호예요.')
         for name in NAMES:
             sheet.cell(row, at[name]).value = 1 if name in picks else None
-        temp = PATH.with_name('gold_genre.saving.xlsx')  # 저장하다 꺼져도 원래 파일이 깨지지 않는다
+        temp = PATH.with_name(f'{NAME}.saving.xlsx')  # 저장하다 꺼져도 원래 파일이 깨지지 않는다
         book.save(temp)
         for attempt in range(5):
             try:
@@ -81,7 +86,7 @@ def save(n, picks):
             except PermissionError:
                 time.sleep(0.2)
         temp.unlink(missing_ok=True)
-        raise PermissionError('엑셀에서 gold_genre.xlsx가 열려 있어요. 엑셀을 닫고 다시 Enter를 눌러 주세요.')
+        raise PermissionError(f'엑셀에서 {PATH.name}가 열려 있어요. 엑셀을 닫고 다시 Enter를 눌러 주세요.')
 
 
 PAGE = r"""<!doctype html>
@@ -106,6 +111,7 @@ footer button{padding:9px 18px}#go{background:#66c0f4;color:#111820;font-weight:
 .pick.split{outline:2px dashed #66c0f4;outline-offset:-2px}
 details{margin-top:12px;font-size:14px}summary{cursor:pointer;color:#67c1f5}li{margin-top:5px}ul{padding-left:18px}
 @media(max-height:820px){.pick{grid-template-columns:30px 118px 1fr;align-items:center;margin-bottom:3px;padding:3px 8px}.pick kbd{grid-row:auto;height:24px;line-height:22px}.pick small{line-height:1.3}main{padding:8px 24px}header,footer{padding:8px 24px}}
+main.wide{grid-template-columns:minmax(0,1fr) 360px 500px}main.wide details{margin:0;font-size:15px}main.wide li{margin-top:12px}
 @media(max-width:900px){body{height:auto}main{grid-template-columns:1fr}}
 </style>
 <header><b id="count"></b><progress id="bar"></progress><span class="sub" id="left"></span></header>
@@ -113,8 +119,8 @@ details{margin-top:12px;font-size:14px}summary{cursor:pointer;color:#67c1f5}li{m
 <footer><button id="back">← 이전</button><button id="next">다음 →</button><button id="todo">안 한 리뷰로</button><span id="say" role="status"></span><button id="go">저장하고 다음 (Enter)</button></footer>
 <script>
 const $=id=>document.getElementById(id), END=['불만 없음','애매함'];
-const CODES=['Digit1','Digit2','Digit3','Digit4','Digit5','Digit6','Digit7','Digit8','Digit9','Digit0','Minus','KeyN','KeyX'], KEYS=['1','2','3','4','5','6','7','8','9','0','-','N','X'];
-let D,i=0,now=new Set(),seen=new Set(),busy=false,times=[],shown=0;
+const code=k=>k==='-'?'Minus':/\d/.test(k)?'Digit'+k:'Key'+k;
+let D,CODES,i=0,now=new Set(),seen=new Set(),busy=false,times=[],shown=0;
 const done=()=>D.rows.filter(r=>r.done).length, same=()=>[...now].sort().join()===[...D.rows[i].picks].sort().join();
 const left=()=>END.some(e=>now.has(e))?[]:(D.rows[i].split||[]).filter(s=>s.no&&!seen.has(s.name)).map(s=>s.name); // 아직 고를지 뺄지 안 정한 것
 function say(t,bad){$('say').textContent=t||'';$('say').className=bad?'bad':''}
@@ -142,10 +148,11 @@ addEventListener('keydown',e=>{if(!D||e.ctrlKey||e.metaKey||e.altKey)return;cons
   if(k>=0){e.preventDefault();if(!e.repeat)toggle(D.labels[k][0])}else if(c==='Enter'||c==='NumpadEnter'){e.preventDefault();if(!e.repeat)enter()}
   else if(c==='ArrowLeft'){e.preventDefault();move(i-1)}else if(c==='ArrowRight'){e.preventDefault();move(i+1)}});
 addEventListener('beforeunload',e=>{if(D&&now.size&&!same())e.preventDefault()});
-fetch('/data').then(r=>r.json()).then(d=>{D=d;D.labels.forEach(([name,text],k)=>{if(k===11)$('picks').append(Object.assign(document.createElement('div'),{className:'gap'}));
-  const b=document.createElement('button');b.className='pick'+(k>10?' end':'');b.append(Object.assign(document.createElement('kbd'),{textContent:KEYS[k]}),Object.assign(document.createElement('span'),{textContent:name}),Object.assign(document.createElement('small'),{textContent:text}));
+fetch('/data').then(r=>r.json()).then(d=>{D=d;CODES=D.keys.map(code);const last=D.labels.length-2;D.labels.forEach(([name,text],k)=>{if(k===last)$('picks').append(Object.assign(document.createElement('div'),{className:'gap'}));
+  const b=document.createElement('button');b.className='pick'+(k>=last?' end':'');b.append(Object.assign(document.createElement('kbd'),{textContent:D.keys[k]}),Object.assign(document.createElement('span'),{textContent:name}),Object.assign(document.createElement('small'),{textContent:text}));
   b.onclick=()=>{toggle(name);b.blur()};$('picks').append(b)});D.rules.forEach(t=>$('rules').append(Object.assign(document.createElement('li'),{textContent:t})));
   const k=D.rows.findIndex(r=>!r.done);show(k<0?0:k)});
+if(innerWidth>=1500){const box=document.createElement('section'),picks=$('picks').parentElement;box.append(document.querySelector('details'));picks.before(box);picks.parentElement.classList.add('wide')} // 넓은 화면에서는 규칙을 가운데에 따로 둔다
 $('go').onclick=enter;$('back').onclick=()=>move(i-1);$('next').onclick=()=>move(i+1);$('todo').onclick=todo;
 </script></html>"""
 
@@ -172,7 +179,7 @@ class Handler(BaseHTTPRequestHandler):
             self.reply(200, PAGE, 'text/html')
         elif self.path == '/data':
             with LOCK:
-                self.reply(200, {'rows': read(), 'labels': LABELS, 'rules': RULES})
+                self.reply(200, {'rows': read(), 'labels': LABELS, 'keys': KEYS, 'rules': RULES})
         else:
             self.reply(404, {'error': '없는 주소예요.'})
 
@@ -196,7 +203,7 @@ class Server(ThreadingHTTPServer):
 
 def main():
     if not PATH.exists():
-        raise SystemExit(f'파일이 없습니다: data/{PATH.name}. 먼저 python sample_gold_genre.py')
+        raise SystemExit(f'파일이 없습니다: data/{PATH.name}. 먼저 python {"sample_gold_genre.py" if NAME == "gold_genre" else "sample_all.py"}')
     if REVIEW and not REVIEW_PATH.exists():
         raise SystemExit(f'파일이 없습니다: data/{REVIEW_PATH.name}. 답이 갈린 리뷰의 목록이 필요합니다')
     try:
