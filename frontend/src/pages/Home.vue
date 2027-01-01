@@ -1,65 +1,80 @@
 <script setup>
-import { num, pct, ranked, weakNames } from '../format'
+import { computed } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import BigThumb from '../BigThumb.vue'
 import Count from '../Count.vue'
+import { num, pct, ranked, weakNames, whole } from '../format'
 import RateBar from '../RateBar.vue'
-import Ring from '../Ring.vue'
 import Thumb from '../Thumb.vue'
+import '../home.css'
 
-const { genre } = defineProps({ genre: Object })
+const { genre } = defineProps({ genre: Object, about: String })
+const NAMES = 5 // 이름을 바로 누를 수 있는 게임 수. 리뷰가 많은 순
 
 const { overall } = genre
 const weak = weakNames(genre)
-const top = ranked(overall.complaints, 'against', weak).slice(0, 5)
+const tops = (group) => ranked(group.complaints, 'against', weak).slice(0, 3)
+const games = (kind) => genre.games.filter((g) => g.kind === kind).sort((a, b) => b.recommended.total - a.recommended.total)
 const kinds = genre.kinds.map((k) => {
-  const tops = ranked(k.complaints, 'against', weak).slice(0, 3)
-  const [most] = tops
+  const list = games(k.name)
+  const [most] = tops(k)
   // 평균의 절반 넘게 게임 하나에서 나왔으면 그 게임 이름을 같이 적는다
-  const rates = genre.games.filter((g) => g.kind === k.name).map((g) => ({ name: g.name, rate: g.complaints.find((c) => c.name === most.name).against.rate }))
+  const rates = list.map((g) => ({ name: g.name, rate: g.complaints.find((c) => c.name === most.name).against.rate }))
   const first = rates.reduce((a, b) => (b.rate > a.rate ? b : a))
-  return { ...k, tops, one: rates.length > 2 && first.rate > rates.reduce((sum, r) => sum + r.rate, 0) / 2 ? first.name : '' }
+  return { ...k, list, most, one: rates.length > 2 && first.rate > rates.reduce((sum, r) => sum + r.rate, 0) / 2 ? first.name : '' }
 })
+
+// 크게 보여 줄 게임은 주소에 둔다. 처음에는 리뷰가 가장 많은 게임, 종류를 고르면 그 종류에서 가장 많은 게임
+const route = useRoute()
+const router = useRouter()
+const game = computed(() => genre.games.find((g) => String(g.appid) === route.query.game) ?? kinds.map((k) => k.list[0]).reduce((a, b) => (b.recommended.total > a.recommended.total ? b : a)))
+const kind = computed(() => kinds.find((k) => k.name === game.value.kind))
+const show = (g) => router.replace({ query: { game: g.appid } })
+
+const why = computed(() => tops(game.value).map((c) => ({ ...c, average: kind.value.complaints.find((k) => k.name === c.name).against.rate })))
+const max = computed(() => Math.max(10, ...why.value.flatMap((c) => [c.against.rate, c.average])))
 </script>
 
 <template>
-  <div class="stage">
-    <section class="hero glass">
-    <div>
-      <h1>더 나은 게임은<br />비추천에서 시작됩니다</h1>
-      <p>2026년 생존 게임, 한국 유저는 왜 비추천했을까?</p>
+  <div class="home">
+    <div class="intro">
+      <h1>더 나은 게임은 비추천에서 시작됩니다</h1>
+      <p>{{ about }}<span>생존 게임 {{ overall.games }}개, 리뷰 {{ num(overall.recommended.total) }}건</span></p>
     </div>
-    <dl class="totals">
-      <div><dt>게임</dt><dd><Count :value="overall.games" :show="(v) => `${Math.round(v)}개`" /></dd></div>
-      <div><dt>한국어 리뷰</dt><dd><Count :value="overall.recommended.total" :show="(v) => `${num(Math.round(v))}건`" /></dd></div>
-    </dl>
-    <Ring :value="overall.recommended.rate" big />
-  </section>
 
-    <section class="card glass first">
-      <h2>먼저 고칠 불만 Top 5 <span v-if="genre.sample" class="tag">예시</span></h2>
-      <ol class="top5">
-        <li v-for="(c, i) in top" :key="c.name" class="rise" :style="{ '--i': i }">
-          <RouterLink :to="{ path: '/dashboard', query: { name: c.name } }">
-            <Thumb down big />
+    <section class="spot">
+      <div class="who" aria-live="polite">
+        <h2 :class="{ long: game.name.length > 16 }"><RouterLink :to="`/games/${game.appid}`">{{ game.name }}</RouterLink></h2>
+        <p>{{ game.kind }}<span>리뷰 {{ num(game.recommended.total) }}건</span></p>
+      </div>
+      <BigThumb :value="game.recommended.rate" />
+      <div class="why">
+        <h3>비추천한 이유 <span v-if="genre.sample" class="tag">예시</span></h3>
+        <ol>
+          <li v-for="c in why" :key="c.name">
             <span class="name">{{ c.name }}</span>
-            <strong>{{ pct(c.against.rate) }}</strong>
-            <RateBar :stat="c.against" :max="top[0].against.rate" bad plain />
-          </RouterLink>
-        </li>
-      </ol>
-      <p class="note">전체 리뷰 중 그 불만을 쓰고 비추천한 비율</p>
+            <strong><Count :value="c.against.rate" :show="pct" /></strong>
+            <RateBar :stat="c.against" :max="max" bad plain :mark="c.average" />
+          </li>
+        </ol>
+        <p class="note">전체 리뷰 중 그 불만을 쓰고 비추천한 비율. 세로선은 같은 종류 평균</p>
+      </div>
+      <div class="names">
+        <button v-for="g in kind.list.slice(0, NAMES)" :key="g.appid" type="button" :aria-pressed="g === game" @click="show(g)">{{ g.name }}</button>
+        <RouterLink :to="{ path: '/games', query: { kind: kind.name } }">{{ kind.games }}개 모두 보기</RouterLink>
+      </div>
     </section>
 
-    <section>
-      <h2 class="hidden">게임 종류별로 보기</h2>
-      <ul class="kinds">
-        <li v-for="(k, i) in kinds" :key="k.name" class="rise" :style="{ '--i': i + 2 }">
-          <RouterLink class="card glass" :to="{ path: '/games', query: { kind: k.name } }">
-            <h3>{{ k.name }}<small>게임 {{ k.games }}개<template v-if="k.small">, 참고만</template></small><small v-if="k.one">대부분 {{ k.one }}</small></h3>
-            <Ring :value="k.recommended.rate" />
-            <div class="tops">
-              <p v-for="c in k.tops" :key="c.name" class="most"><Thumb down /><span>{{ c.name }}</span><b>{{ pct(c.against.rate) }}</b></p>
-            </div>
-          </RouterLink>
+    <section class="shelf">
+      <h2 class="hidden">게임 종류 고르기</h2>
+      <ul>
+        <li v-for="k in kinds" :key="k.name">
+          <button type="button" :aria-pressed="k === kind" @click="show(k.list[0])">
+            <b>{{ k.name }}</b>
+            <span class="liked-by"><Thumb />{{ whole(k.recommended.rate) }}</span>
+            <small>게임 {{ k.games }}개<template v-if="k.small">, 참고만</template></small>
+            <span class="most"><Thumb down />{{ k.most.name }}<small v-if="k.one">대부분 {{ k.one }}</small></span>
+          </button>
         </li>
       </ul>
     </section>

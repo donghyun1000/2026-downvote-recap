@@ -4,7 +4,6 @@ import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { logout, user } from './auth'
 import { GITHUB } from './format'
-import Scene from './Scene.vue'
 
 defineProps({ genre: Object, site: String })
 
@@ -32,7 +31,6 @@ onBeforeUnmount(() => resize.disconnect())
 
 <template>
   <a class="skip" href="#main" @click.prevent="main.focus()">본문으로 건너뛰기</a>
-  <Transition name="fade"><Scene v-if="route.path === '/'" /></Transition>
   <header class="bar-top">
     <div class="wrap">
       <RouterLink class="brand" to="/">{{ site }}</RouterLink>
