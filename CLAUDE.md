@@ -68,6 +68,8 @@
 - LLM 분류: `classify_llm.py`. 내 컴퓨터의 Qwen4만 쓰고, 리뷰 원문을 바깥 API로 보내지 않는다. 방법은 `docs/LLM.md`
 - `label_tool.py`: 정답 라벨링 화면. `--review`는 답이 갈린 리뷰만 다시 본다. 내 컴퓨터에서만 열린다
 - `evaluate_genre.py`: 분류를 정답과 비교한다. `--all`은 게임 전체(v4.1)로 `results/all_accuracy.json`을, 옵션이 없으면 생존 게임(v3.3)으로 `results/genre_accuracy.json`을 만든다
+- `compare_rating.py`: 추천이 낮은 게임과 높은 게임의 불만을 비교한다. `export_all.py` 다음에 실행한다. 결과가 바뀌면 README의 표도 고친다
+- `docs/images/home.png`: README에 쓰는 사이트 첫 화면. 첫 화면이 바뀌면 다시 찍는다
 - 프롬프트는 `data/dev_30.csv`로만 고친다. `data/gold_200.xlsx`는 마지막 평가에만 쓴다
 - 백엔드 테스트: `backend/`에서 `../venv/Scripts/python manage.py test`
 
