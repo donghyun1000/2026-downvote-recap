@@ -2,6 +2,7 @@
 import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { user } from '../auth'
+import GameInput from '../GameInput.vue'
 import Pick from '../Pick.vue'
 import PostList from '../PostList.vue'
 import { add, posts } from '../posts'
@@ -19,11 +20,10 @@ const list = computed(() => posts.value.filter((p) => !picked.value || String(p.
 
 const form = reactive({ appid: picked.value, up: false, reason: '', text: '' })
 const message = ref('')
-const GAMES = genre.games.map((g) => [String(g.appid), g.name])
 const REASONS = genre.categories.map((c) => [c.name, c.name])
 function submit() {
   const text = form.text.trim()
-  if (!form.appid || !text) return (message.value = form.appid ? '내용을 적어 주세요.' : '게임을 골라 주세요.')
+  if (!form.appid || !text) return (message.value = form.appid ? '내용을 적어 주세요.' : '목록에서 게임을 골라 주세요.')
   const saved = add({ appid: Number(form.appid), up: form.up, reason: form.up ? '' : form.reason, name: user.value.name, text })
   form.text = ''
   message.value = saved ? '올렸어요.' : '이 브라우저에는 저장할 수 없어서, 새로 고치면 사라져요.'
@@ -44,7 +44,7 @@ function submit() {
         <button type="button" :aria-pressed="form.up" @click="form.up = true"><Thumb />추천</button>
         <button type="button" class="no" :aria-pressed="!form.up" @click="form.up = false"><Thumb down />비추천</button>
       </div>
-      <Pick v-model="form.appid" label="게임" :options="[['', '게임 고르기'], ...GAMES]" />
+      <GameInput v-model="form.appid" label="게임 이름" :games="games" />
       <Transition name="grow"><Pick v-if="!form.up" v-model="form.reason" label="아쉬운 점" :options="[['', '어떤 점이 아쉬웠나요?'], ...REASONS]" /></Transition>
       <label><span class="hidden">내용</span><textarea v-model="form.text" :maxlength="MAX" rows="4" placeholder="한 줄이면 충분해요"></textarea></label>
       <div class="send"><small>{{ form.text.length }} / {{ MAX }}</small><button class="button strong">올리기</button></div>
@@ -54,7 +54,7 @@ function submit() {
     <section>
       <div class="list-head">
         <h2>글 {{ list.length }}개</h2>
-        <Pick :model-value="picked" label="게임별로 보기" :options="[['', '모든 게임'], ...GAMES]" @update:model-value="pick" />
+        <GameInput :model-value="picked" label="게임 이름으로 찾기" :games="games" @update:model-value="pick" />
       </div>
       <PostList v-if="list.length" :key="picked" :list="list" :games="games" />
       <div v-else class="empty"><Thumb big /><p>첫 글을 남겨 보세요.</p></div>

@@ -45,8 +45,8 @@ onBeforeUnmount(() => resize.disconnect())
       </p>
     </div>
   </header>
-  <div v-if="genre.sample" class="sample" role="note">
-    <p class="wrap"><b>불만 숫자는 예시입니다.</b> {{ route.meta.real ? '단, 이 사례 분석의 숫자는 실제 값입니다.' : '게임 정보, 리뷰 수, 추천 비율은 실제 값입니다.' }}</p>
+  <div v-if="genre.part" class="part" role="note">
+    <p class="wrap">아직 리뷰를 분류하는 중이에요. 불만 숫자는 조금씩 바뀔 수 있어요.</p>
   </div>
 
   <main ref="main" class="wrap" tabindex="-1"><div :key="route.path" class="enter"><RouterView /></div></main>

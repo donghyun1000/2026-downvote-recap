@@ -23,8 +23,8 @@ async function load(name) {
 }
 
 try {
-  // genre.json은 장르 분석, data.json은 사례 분석(서브노티카 2)
-  const [genre, data] = await Promise.all(['genre.json', 'data.json'].map(load))
+  // games.json은 2026년 게임 전체, data.json은 사례 분석(서브노티카 2)
+  const [genre, data] = await Promise.all(['games.json', 'data.json'].map(load))
   const props = { genre }
   const router = createRouter({
     history: createWebHashHistory(), // GitHub Pages에는 index.html만 있어서, 주소의 # 뒤로 화면을 나눈다
@@ -34,7 +34,7 @@ try {
       { path: '/dashboard', component: Dashboard, props, meta: { title: '대시보드' } },
       { path: '/games', component: Games, props, meta: { title: '게임 목록' } },
       { path: '/games/:appid', component: GameDetail, props: (route) => ({ genre, appid: route.params.appid }) },
-      { path: '/case', component: CaseStudy, props: { data }, meta: { title: '사례 분석: 서브노티카 2', real: true } },
+      { path: '/case', component: CaseStudy, props: { data }, meta: { title: '사례 분석: 서브노티카 2' } },
       { path: '/community', component: Community, props, meta: { title: '커뮤니티' } },
       { path: '/login', component: Login, meta: { title: '로그인' } },
       { path: '/method', component: Method, props, meta: { title: '분석 방법' } },

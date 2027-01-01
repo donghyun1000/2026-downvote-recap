@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import BigThumb from '../BigThumb.vue'
 import Count from '../Count.vue'
@@ -9,17 +9,21 @@ import Thumb from '../Thumb.vue'
 import '../home.css'
 
 const { genre } = defineProps({ genre: Object, about: String })
-const NAMES = 5 // 이름을 바로 누를 수 있는 게임 수. 리뷰가 많은 순
+const NAMES = 4 // 이름을 바로 누를 수 있는 게임 수. 리뷰가 많은 순
 
 const { overall } = genre
 const weak = weakNames(genre)
-const tops = (group) => ranked(group.complaints, 'against', weak).slice(0, 3)
-const games = (kind) => genre.games.filter((g) => g.kind === kind).sort((a, b) => b.recommended.total - a.recommended.total)
+const tops = (group) => ranked(group.complaints, weak).slice(0, 3)
+// 리뷰가 많은 순. 비추천이 적어 불만 순위가 흔들리는 게임은 크게 보여 주지 않는다
+const games = (kind) => {
+  const all = genre.games.filter((g) => g.kind === kind)
+  return all.some((g) => !g.few) ? all.filter((g) => !g.few) : all
+}
 const kinds = genre.kinds.map((k) => {
   const list = games(k.name)
   const [most] = tops(k)
   // 평균의 절반 넘게 게임 하나에서 나왔으면 그 게임 이름을 같이 적는다
-  const rates = list.map((g) => ({ name: g.name, rate: g.complaints.find((c) => c.name === most.name).against.rate }))
+  const rates = genre.games.filter((g) => g.kind === k.name).map((g) => ({ name: g.name, rate: g.complaints.find((c) => c.name === most.name).against.rate }))
   const first = rates.reduce((a, b) => (b.rate > a.rate ? b : a))
   return { ...k, list, most, one: rates.length > 2 && first.rate > rates.reduce((sum, r) => sum + r.rate, 0) / 2 ? first.name : '' }
 })
@@ -31,6 +35,14 @@ const game = computed(() => genre.games.find((g) => String(g.appid) === route.qu
 const kind = computed(() => kinds.find((k) => k.name === game.value.kind))
 const show = (g) => router.replace({ query: { game: g.appid } })
 
+// 고른 종류가 선반 밖에 있으면 보이게 넘긴다
+const shelf = ref(null)
+watch([kind, shelf], () => {
+  const box = shelf.value?.getBoundingClientRect()
+  const tile = shelf.value?.children[kinds.indexOf(kind.value)].getBoundingClientRect()
+  if (box && (tile.left < box.left || tile.right > box.right)) shelf.value.scrollLeft += tile.left - box.left - 48
+}, { flush: 'post' })
+
 const why = computed(() => tops(game.value).map((c) => ({ ...c, average: kind.value.complaints.find((k) => k.name === c.name).against.rate })))
 const max = computed(() => Math.max(10, ...why.value.flatMap((c) => [c.against.rate, c.average])))
 </script>
@@ -39,7 +51,7 @@ const max = computed(() => Math.max(10, ...why.value.flatMap((c) => [c.against.r
   <div class="home">
     <div class="intro">
       <h1>더 나은 게임은 비추천에서 시작됩니다</h1>
-      <p>{{ about }}<span>생존 게임 {{ overall.games }}개, 리뷰 {{ num(overall.recommended.total) }}건</span></p>
+      <p>{{ about }}<span>게임 {{ overall.games }}개, 리뷰 {{ num(overall.recommended.total) }}건</span></p>
     </div>
 
     <section class="spot">
@@ -49,7 +61,7 @@ const max = computed(() => Math.max(10, ...why.value.flatMap((c) => [c.against.r
       </div>
       <BigThumb :value="game.recommended.rate" />
       <div class="why">
-        <h3>비추천한 이유 <span v-if="genre.sample" class="tag">예시</span></h3>
+        <h3>비추천한 이유 <span v-if="game.few" class="tag">참고만</span></h3>
         <ol>
           <li v-for="c in why" :key="c.name">
             <span class="name">{{ c.name }}</span>
@@ -67,7 +79,7 @@ const max = computed(() => Math.max(10, ...why.value.flatMap((c) => [c.against.r
 
     <section class="shelf">
       <h2 class="hidden">게임 종류 고르기</h2>
-      <ul>
+      <ul ref="shelf">
         <li v-for="k in kinds" :key="k.name">
           <button type="button" :aria-pressed="k === kind" @click="show(k.list[0])">
             <b>{{ k.name }}</b>
