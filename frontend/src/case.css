@@ -1,79 +1,49 @@
-/* 사례 분석(서브노티카 2) 화면에만 쓴다. 한 페이지였을 때의 배치를 그대로 둔다 */
+/* 사례 분석(서브노티카 2) 화면에만 쓴다 */
 .case {
-  border-radius: var(--round); background: var(--card); overflow: clip; font-size: 1.0625rem; line-height: 1.65;
-
-  .page { max-width: 60rem; margin-inline: auto; padding-inline: 2rem; }
-  h1 { font-size: 2.375rem; line-height: 3rem; }
-  h2 { font-size: 1.5625rem; line-height: 2rem; }
-
-  .top { background: var(--tint); padding-block: 2.5rem; }
-  .answer { max-width: 40em; margin-top: 1rem; font-size: 1.3125rem; line-height: 1.6; text-wrap: pretty; }
-  .figures { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; margin-block: 2.5rem 2rem; }
-  .figures div { display: flex; flex-direction: column; justify-content: space-between; }
-  .figures dt { font-size: 1rem; line-height: 1.4; }
-  .figures strong { display: block; color: var(--ko); font-size: 3.5rem; font-weight: 500; line-height: 1.2; letter-spacing: -0.03em; }
-  .figures .english strong { color: var(--en); }
-  .note { max-width: 52em; font-size: 0.9375rem; line-height: 1.6; }
-
-  section { margin-top: 2.5rem; padding-top: 2.5rem; border-top: 1px solid var(--line); }
-  section:first-child { padding-top: 0; border-top: 0; }
-  section > h2 + p { max-width: 46em; margin-block: 1rem 2rem; }
-  section > .note { margin-top: 1rem; }
-  .note + .note { margin-top: 0.5rem; }
+  section { margin-top: 1rem; }
+  section h2 { font-size: 1.5rem; line-height: 2rem; }
+  section > div > * + * { margin-top: 1rem; }
+  section > div + div { margin-top: 2rem; }
+  .answer { color: var(--title); font-size: 1.375rem; line-height: 2rem; }
 
   .choices { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; padding: 0; border: 0; }
-  .choices label { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; font-size: 1rem; cursor: pointer; }
+  .choices label { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; cursor: pointer; }
   .choices input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--ink); cursor: pointer; }
-  .choices + .plot { margin-top: 1rem; }
   .tabs { gap: 0.5rem; }
   .tabs label { padding-inline: 1rem; border-radius: var(--pill); background: var(--tint); }
   .tabs label:hover { background: var(--ko-3); }
-  .tabs label:has(:checked) { background: var(--line); box-shadow: inset 0 -3px var(--title); color: var(--title); }
+  .tabs label:has(:checked) { background: var(--line); color: var(--title); font-weight: 600; }
   .tabs label:has(:focus-visible) { outline: 2px solid var(--title); outline-offset: 2px; }
   .tabs input { position: absolute; opacity: 0; pointer-events: none; }
-  .definition { margin-block: 1rem; }
-  .legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-bottom: 1rem; padding: 0; list-style: none; font-size: 0.9375rem; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; padding: 0; list-style: none; font-size: 0.9375rem; }
   .legend li { display: inline-flex; align-items: center; gap: 0.5rem; }
 
-  .parts { margin-bottom: 1rem; padding: 0; list-style: none; }
+  .parts { padding: 0; list-style: none; }
   .parts li { display: grid; grid-template-columns: 1rem 1fr auto; gap: 1rem; padding-block: 0.5rem; }
-  .parts i { width: 1rem; height: 1rem; translate: 0 0.375rem; border-radius: 50%; }
+  .parts li:first-child { padding-top: 0; }
+  .parts i { width: 1rem; height: 1rem; translate: 0 0.25rem; border-radius: 50%; }
   .parts b { text-align: right; font-variant-numeric: tabular-nums; }
 
-  .limits { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-top: 2rem; padding: 0; list-style: none; }
-  .limits.three { grid-template-columns: repeat(3, 1fr); }
-  .limits b { display: block; }
-
-  footer { margin-top: 2.5rem; padding-block: 2.5rem; border-top: 1px solid var(--line); }
-  .links { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; margin-block: 1rem 2rem; font-size: 1.1875rem; font-weight: 600; }
+  .advice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 1rem; padding: 0; list-style: none; }
+  .advice b { display: block; margin-bottom: 0.5rem; color: var(--title); font-size: 1.125rem; }
+  .fold p + table { margin-top: 1rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
 }
 
-/* 큰 모니터: 왼쪽에 제목과 설명, 오른쪽에 그래프 */
-@media (min-width: 1500px) {
+/* 넓은 화면: 왼쪽에 설명, 오른쪽에 그래프 */
+@media (min-width: 1200px) {
   .case {
-    .page { max-width: none; padding-inline: 2.5rem; }
-    section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); grid-auto-flow: dense; column-gap: 2.5rem; }
-    section > * { grid-column: 2; }
-    section > h2, section > h2 + p { grid-column: 1; }
-    section > h2 + p { grid-row: 2 / span 20; }
+    section:has(> div) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 2.5rem; }
+    section > div + div { margin-top: 0; }
   }
 }
-
-@media (max-width: 900px) { .case .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-
+@media (max-width: 800px) { .case .advice { grid-template-columns: 1fr; gap: 1rem; } }
 @media (max-width: 640px) {
   .case {
-    margin-inline: -1rem; border-radius: 0; font-size: 1rem;
-
-    .page { padding-inline: 1rem; }
-    h1 { font-size: 1.625rem; line-height: 2.5rem; }
-    h2 { font-size: 1.3125rem; }
-    .top { padding-block: 2rem; }
-    .answer { font-size: 1.125rem; }
-    .figures { gap: 2rem 1rem; margin-block: 2rem; }
-    .figures strong { font-size: 2.625rem; }
+    .answer { font-size: 1.125rem; line-height: 1.75rem; }
     .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .tabs label { justify-content: center; padding-inline: 0.5rem; }
-    .limits, .limits.three { grid-template-columns: 1fr; gap: 1rem; }
   }
 }
+/* 아주 좁은 화면: 그래프 숫자가 겹치지 않게 상자를 화면 끝까지 넓힌다 */
+@media (max-width: 359px) { .case .card { margin-inline: -1rem; border-radius: 0; } }

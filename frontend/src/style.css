@@ -337,7 +337,7 @@ summary:hover { color: var(--title); }
 .game:hover { transform: translateY(-0.25rem); }
 .thumb { transition: transform 0.3s var(--ease); }
 .vote button[aria-pressed='true'] .thumb { animation: pop 0.4s var(--ease); }
-details::details-content { height: 0; overflow: clip; transition: height 0.3s var(--ease), content-visibility 0.3s allow-discrete; }
+details::details-content { height: 0; overflow: clip; overflow-clip-margin: 0.5rem; /* 목록의 점이 잘리지 않게 */ transition: height 0.3s var(--ease), content-visibility 0.3s allow-discrete; }
 details[open]::details-content { height: auto; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
