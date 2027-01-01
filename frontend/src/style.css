@@ -89,6 +89,7 @@ main:focus { outline: none; }
 
 /* 비율 막대: 추천은 파랑, 불만은 주황 */
 .bar { position: relative; display: block; height: 0.5rem; border-radius: var(--pill); background: var(--tint); }
+.bar.free { background: none; }
 .bar > * { position: absolute; }
 .bar .fill { inset: 0 auto 0 0; min-width: 0.5rem; border-radius: var(--pill); background: var(--good-bar); }
 .bar.bad .fill { background: var(--bad-bar); }

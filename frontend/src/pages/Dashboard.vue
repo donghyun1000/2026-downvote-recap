@@ -30,7 +30,6 @@ const group = computed(() => groups.find((g) => g.name === kind.value))
 // 비추천이 적은 게임은 한두 건에 순위가 바뀌어서 뺀다
 const games = computed(() => genre.games.filter((g) => !g.few && (group.value === groups[0] || g.kind === kind.value))
   .map((g) => ({ ...g, stat: of(g, name.value) })).sort((a, b) => b.stat.rate - a.stat.rate))
-const max = computed(() => Math.max(10, ...games.value.map((g) => g.stat.rate)))
 
 const panel = ref(null)
 function choose(k, n) {
@@ -84,7 +83,7 @@ function choose(k, n) {
       <ul v-if="games.length" :key="kind + name" class="mini">
         <li v-for="(g, i) in games.slice(0, SHOWN)" :key="g.appid" class="rise" :style="{ '--i': i }">
           <RouterLink :to="`/games/${g.appid}`">{{ g.name }}</RouterLink><b>{{ pct(g.stat.rate) }}</b>
-          <RateBar :stat="g.stat" :max="max" bad plain />
+          <RateBar :stat="g.stat" bad plain />
         </li>
       </ul>
       <p class="note">분류한 비추천이 {{ genre.min_negatives }}건 이상인 게임 {{ num(games.length) }}개 중에서</p>

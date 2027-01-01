@@ -30,7 +30,7 @@ try {
     history: createWebHashHistory(), // GitHub Pages에는 index.html만 있어서, 주소의 # 뒤로 화면을 나눈다
     scrollBehavior: (to, from, saved) => saved ?? (to.path === from.path ? false : { top: 0 }),
     routes: [
-      { path: '/', component: Home, props: { genre, about: ABOUT } },
+      { path: '/', component: Home, props },
       { path: '/dashboard', component: Dashboard, props, meta: { title: '대시보드' } },
       { path: '/games', component: Games, props, meta: { title: '게임 목록' } },
       { path: '/games/:appid', component: GameDetail, props: (route) => ({ genre, appid: route.params.appid }) },
