@@ -1,0 +1,49 @@
+/* 사례 분석(서브노티카 2) 화면에만 쓴다 */
+.case {
+  section { margin-top: 1rem; }
+  section h2 { font-size: 1.5rem; line-height: 2rem; }
+  section > div > * + * { margin-top: 1rem; }
+  section > div + div { margin-top: 2rem; }
+  .answer { color: var(--title); font-size: 1.375rem; line-height: 2rem; }
+
+  .choices { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; padding: 0; border: 0; }
+  .choices label { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 2.5rem; cursor: pointer; }
+  .choices input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--ink); cursor: pointer; }
+  .tabs { gap: 0.5rem; }
+  .tabs label { padding-inline: 1rem; border-radius: var(--pill); background: var(--tint); }
+  .tabs label:hover { background: var(--ko-3); }
+  .tabs label:has(:checked) { background: var(--line); color: var(--title); font-weight: 600; }
+  .tabs label:has(:focus-visible) { outline: 2px solid var(--title); outline-offset: 2px; }
+  .tabs input { position: absolute; opacity: 0; pointer-events: none; }
+  .legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; padding: 0; list-style: none; font-size: 0.9375rem; }
+  .legend li { display: inline-flex; align-items: center; gap: 0.5rem; }
+
+  .parts { padding: 0; list-style: none; }
+  .parts li { display: grid; grid-template-columns: 1rem 1fr auto; gap: 1rem; padding-block: 0.5rem; }
+  .parts li:first-child { padding-top: 0; }
+  .parts i { width: 1rem; height: 1rem; translate: 0 0.25rem; border-radius: 50%; }
+  .parts b { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .advice { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; margin-top: 1rem; padding: 0; list-style: none; }
+  .advice b { display: block; margin-bottom: 0.5rem; color: var(--title); font-size: 1.125rem; }
+  .fold p + table { margin-top: 1rem; }
+  .links { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 2rem; }
+}
+
+/* 넓은 화면: 왼쪽에 설명, 오른쪽에 그래프 */
+@media (min-width: 1200px) {
+  .case {
+    section:has(> div) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: 2.5rem; }
+    section > div + div { margin-top: 0; }
+  }
+}
+@media (max-width: 800px) { .case .advice { grid-template-columns: 1fr; gap: 1rem; } }
+@media (max-width: 640px) {
+  .case {
+    .answer { font-size: 1.125rem; line-height: 1.75rem; }
+    .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tabs label { justify-content: center; padding-inline: 0.5rem; }
+  }
+}
+/* 아주 좁은 화면: 그래프 숫자가 겹치지 않게 상자를 화면 끝까지 넓힌다 */
+@media (max-width: 359px) { .case .card { margin-inline: -1rem; border-radius: 0; } }

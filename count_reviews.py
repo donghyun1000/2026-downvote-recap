@@ -36,13 +36,13 @@ def count(appid, language, start=None, end=None):
     for attempt in range(5):
         try:
             with urllib.request.urlopen(url, timeout=20) as res:
-                summary = json.load(res)['response'].get('query_summary', {})
+                summary = json.load(res)['response']['query_summary']  # 없으면 0건으로 세지 않고 멈춘다
             time.sleep(0.5)
             return summary.get('total_reviews', 0), summary.get('total_positive', 0)
         except urllib.error.HTTPError as e:
             if e.code != 429 and e.code < 500:
                 raise
-        except (urllib.error.URLError, TimeoutError):
+        except OSError:  # 연결 오류와 시간 초과
             pass
         time.sleep(5 * (attempt + 1))  # 호출이 많거나 연결이 끊기면 쉬었다가 다시
     raise RuntimeError(f'5번 시도했지만 응답이 없습니다: appid={appid}, {language}')

@@ -1,6 +1,6 @@
 from django.test import SimpleTestCase
 
-from reviews.stats import decompose, rate, score
+from reviews.stats import average, decompose, rate, score
 
 
 class RateTest(SimpleTestCase):
@@ -10,6 +10,20 @@ class RateTest(SimpleTestCase):
     def test_edges(self):
         self.assertIsNone(rate(0, 0)['rate'])
         self.assertEqual((rate(0, 10)['low'], rate(10, 10)['high']), (0.0, 100.0))
+
+
+class AverageTest(SimpleTestCase):
+    def test_each_game_counts_the_same(self):
+        result = average([rate(900, 1000), rate(1, 10), rate(0, 0)])  # 90% (88.0~91.7), 10% (1.8~40.4)
+        self.assertEqual((result['count'], result['total'], result['rate']), (901, 1010, 50.0))  # 합치면 89.2%
+        self.assertEqual((result['low'], result['high']), (45.8, 65.2))  # 손으로 계산한 값
+
+    def test_one_or_no_game(self):
+        self.assertEqual(average([rate(5, 10)]), rate(5, 10))
+        self.assertIsNone(average([rate(0, 0)])['rate'])
+
+    def test_stays_between_0_and_100(self):
+        self.assertEqual((average([rate(0, 5)] * 3)['low'], average([rate(5, 5)] * 3)['high']), (0.0, 100.0))
 
 
 class DecomposeTest(SimpleTestCase):

@@ -54,10 +54,6 @@ EXAMPLES = [
     ('친구랑 하니까 시간 가는 줄 몰랐어요. 다음 업데이트 기다립니다', []),
     ('다섯 시간이면 할 게 끝나고 저장까지 날아감. 창고 정리도 너무 번거로움', ['콘텐츠·스토리', '버그·오류', '편의성']),
 ]
-SCHEMA = {
-    'type': 'object', 'required': ['불만'], 'additionalProperties': False,
-    'properties': {'불만': {'type': 'array', 'maxItems': len(NAMES), 'items': {'type': 'string', 'enum': NAMES}}},
-}
 
 
 def answer(names):
@@ -79,17 +75,21 @@ def request(path, body=None):
         return json.load(res)
 
 
-def classify(text):
-    """불만 속성 이름 목록. 답이 끊기거나 모양이 틀리면 ValueError"""
+def classify(chat, names):
+    """names 중에서 고른 불만 이름 목록. 답이 끊기거나 모양이 틀리면 ValueError"""
+    schema = {
+        'type': 'object', 'required': ['불만'], 'additionalProperties': False,
+        'properties': {'불만': {'type': 'array', 'maxItems': len(names), 'items': {'type': 'string', 'enum': names}}},
+    }
     choice = request('/v1/chat/completions', {
-        'messages': messages(text), 'temperature': 0, 'seed': 42, 'presence_penalty': 0, 'max_tokens': 200,
-        'response_format': {'type': 'json_schema', 'json_schema': {'name': 'labels', 'strict': True, 'schema': SCHEMA}},
+        'messages': chat, 'temperature': 0, 'seed': 42, 'presence_penalty': 0, 'max_tokens': 200,
+        'response_format': {'type': 'json_schema', 'json_schema': {'name': 'labels', 'strict': True, 'schema': schema}},
     })['choices'][0]
     try:
         found = json.loads(choice['message']['content'])['불만']
     except (KeyError, TypeError, ValueError) as e:
         raise ValueError(f"답을 읽을 수 없음 (끝난 이유: {choice.get('finish_reason')})") from e
-    if not isinstance(found, list) or any(name not in NAMES for name in found):
+    if not isinstance(found, list) or any(name not in names for name in found):
         raise ValueError('목록에 없는 속성으로 답함')
     return found
 
@@ -105,46 +105,52 @@ def load(language, only):
     return df
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--only', help='이 파일에 있는 review_id만 분류')
-    parser.add_argument('--language', default='koreana')
-    args = parser.parse_args()
-    todo = load(args.language, args.only)
+def run(todo, out, names, chat):
+    """todo의 리뷰를 분류해 out에 한 줄씩 저장한다. 이미 있는 리뷰는 건너뛴다. chat(행) = 모델에 보낼 대화"""
     try:
         request('/health')
     except (urllib.error.URLError, OSError) as e:
         raise SystemExit(f'llama-server에 연결할 수 없습니다. 켜져 있는지, 모델을 다 불러왔는지 확인하세요. ({e})') from e
 
-    out = DATA / (f'llm_{VERSION}.csv' if args.language == 'koreana' else f'llm_{VERSION}_{args.language}.csv')
     done = set(pd.read_csv(out)['review_id']) if out.exists() else set()
     todo = todo[~todo['review_id'].isin(done)]
     print(f'분류할 리뷰 {len(todo):,}건 (이미 한 것 {len(done):,}건)')
-    failed, start = [], time.time()
+    failed, streak, start = [], 0, time.time()
     with open(out, 'a', newline='', encoding='utf-8' if done or out.exists() else 'utf-8-sig') as f:
         writer = csv.writer(f)
         if f.tell() == 0:
-            writer.writerow(['review_id', *NAMES])
+            writer.writerow(['review_id', *names])
             f.flush()
         for i, r in enumerate(todo.itertuples(), 1):
             for attempt in range(3):
                 try:
-                    found = classify(r.text.strip())
-                    writer.writerow([r.review_id, *(int(name in found) for name in NAMES)])
+                    found = classify(chat(r), names)
+                    writer.writerow([r.review_id, *(int(name in found) for name in names)])
                     f.flush()  # 중간에 멈춰도 여기까지는 남는다
+                    streak = 0
                     break
                 except (ValueError, KeyError, OSError) as e:
                     problem = e
                     time.sleep(attempt)
             else:
                 failed.append(r.review_id)
+                streak += 1
                 print(f'  {r.review_id}: 3번 실패 ({problem})')
-                if len(failed) == i >= 3:
-                    raise SystemExit('처음부터 계속 실패해서 멈춥니다. llama-server 화면의 오류를 확인하세요.')
+                if streak == 3:
+                    raise SystemExit('3건 연속 실패해서 멈춥니다. llama-server 화면의 오류를 확인하세요.')
             if i % 10 == 0 or i == len(todo):
                 pace = (time.time() - start) / i
                 print(f'  {i:,} / {len(todo):,}건, 1건에 {pace:.1f}초, 남은 시간 약 {pace * (len(todo) - i) / 60:.0f}분')
     print(f'저장: data/{out.name}' + (f' (실패 {len(failed)}건. 다시 실행하면 실패한 것만 합니다)' if failed else ''))
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--only', help='이 파일에 있는 review_id만 분류')
+    parser.add_argument('--language', default='koreana')
+    args = parser.parse_args()
+    out = DATA / (f'llm_{VERSION}.csv' if args.language == 'koreana' else f'llm_{VERSION}_{args.language}.csv')
+    run(load(args.language, args.only), out, NAMES, lambda r: messages(r.text.strip()))
 
 
 if __name__ == '__main__':

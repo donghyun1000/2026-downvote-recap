@@ -15,6 +15,23 @@ def rate(k, n):
     return {'count': k, 'total': n, 'rate': round(p * 100, 1), 'low': round(low * 100, 1), 'high': round(high * 100, 1)}
 
 
+def average(rates):
+    """여러 rate()의 평균(%)과 95% 신뢰구간. 하나씩 같은 무게로 세서 리뷰가 많은 게임 쪽으로 끌려가지 않는다
+
+    - total이 0인 것은 뺀다. count와 total은 합계라서, rate는 count / total과 다르다
+    - 신뢰구간은 각각의 Wilson 구간을 합쳐서 구한다(MOVER). 다른 게임을 골랐을 때의 차이는 담지 않는다
+    """
+    seen = [r for r in rates if r['total']]
+    if not seen:
+        return rate(0, 0)
+    n = len(seen)
+    mean = sum(r['count'] / r['total'] for r in seen) / n * 100
+    low = mean - sum((r['rate'] - r['low'])**2 for r in seen) ** 0.5 / n
+    high = mean + sum((r['high'] - r['rate'])**2 for r in seen) ** 0.5 / n
+    return {'count': sum(r['count'] for r in seen), 'total': sum(r['total'] for r in seen),
+            'rate': round(mean, 1), 'low': round(low, 1), 'high': round(high, 1)}
+
+
 def decompose(before, after):
     """두 기간의 추천 비율 차이를 겹치지 않는 묶음별 몫(%p)으로 나눈다
 
