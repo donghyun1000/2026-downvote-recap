@@ -3,12 +3,16 @@
 먼저 llama-server를 켜 둔다. 켜는 방법은 docs/LLM.md
 실행: python classify_all.py --dev    연습용 40건 (data/dev_all.xlsx). 프롬프트는 이것으로만 고친다
       python classify_all.py --gold   정답용 (data/gold_all.xlsx). 프롬프트를 더 고치지 않기로 정한 뒤에만
+      python classify_all.py --all    전체. 게임마다 비추천 리뷰를 최대 100건 (약 20시간)
 결과: data/llm_all_{버전}.csv   중간에 멈춰도 다시 실행하면 이어서 한다
 
 범주와 규칙은 all_attributes.json에서 읽는다. 프롬프트나 그 파일을 고치면 VERSION도 바꾼다.
 """
 import argparse
+import ctypes
+import hashlib
 import json
+import os
 
 import pandas as pd
 
@@ -17,6 +21,7 @@ from classify_llm import answer, run
 from sample_gold import DATA, ROOT
 
 VERSION = 'v4.1'
+PER_GAME = 100
 CRITERIA = json.loads((ROOT / 'all_attributes.json').read_text(encoding='utf-8'))
 NAMES = [c['name'] for c in CRITERIA['categories']]
 
@@ -74,12 +79,36 @@ def load(name):
                          'description': 'Steam 태그: ' + df['게임'].map(tags[~tags.index.duplicated()]).fillna('')})
 
 
+def order(review_id):
+    """리뷰마다 늘 같은 무작위 순서. 나중에 리뷰를 더 받아도 앞에서 뽑은 것이 거의 그대로 남는다"""
+    return hashlib.sha256(str(review_id).encode()).hexdigest()
+
+
+def load_all():
+    parts = []
+    for g in pd.read_csv(DATA / 'games_all_2026.csv', keep_default_na=False).rename(columns={'상위 태그 6개': '태그'}).itertuples():
+        path = next((p for p in (DATA / 'reviews_all_2026' / f'{g.appid}.csv', DATA / 'reviews_2026' / f'{g.appid}.csv') if p.exists()), None)
+        if path is None:
+            print(f'  리뷰 파일이 없어서 건너뜀: {g.이름}')
+            continue
+        df = pd.read_csv(path, keep_default_na=False, dtype={'text': str})
+        df = df[(df['recommended'] == 0) & (df['text'].str.strip() != '')]
+        df = df.assign(order=df['review_id'].map(order)).sort_values('order').head(PER_GAME)
+        parts.append(df.assign(game=g.이름, description=f'Steam 태그: {g.태그}', turn=range(len(df))))
+    df = pd.concat(parts).sort_values(['turn', 'order'])  # 게임마다 1건씩 돌아간다. 중간에 멈춰도 고르게 남는다
+    return df[['review_id', 'game', 'text', 'description']]
+
+
 def main():
     parser = argparse.ArgumentParser()
     which = parser.add_mutually_exclusive_group(required=True)
     which.add_argument('--dev', action='store_const', const='dev_all.xlsx', dest='name', help='연습용 40건')
     which.add_argument('--gold', action='store_const', const='gold_all.xlsx', dest='name', help='정답용')
-    run(load(parser.parse_args().name), DATA / f'llm_all_{VERSION}.csv', NAMES, messages)
+    which.add_argument('--all', action='store_const', const='', dest='name', help='전체')
+    name = parser.parse_args().name
+    if os.name == 'nt':  # 이 프로그램이 도는 동안에만 절전을 막는다. 화면은 꺼져도 된다
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000000 | 0x00000001)
+    run(load(name) if name else load_all(), DATA / f'llm_all_{VERSION}.csv', NAMES, messages)
 
 
 if __name__ == '__main__':
