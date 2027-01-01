@@ -1,4 +1,4 @@
-export const GITHUB = 'https://github.com/donghyun1000/steam-patchnote'
+export const GITHUB = 'https://github.com/donghyun1000/2026-downvote-recap'
 
 export const LANGUAGES = {
   koreana: { name: '한국어', color: 'var(--ko)' },
@@ -28,6 +28,12 @@ export function compared(game, kind, weak) {
   const high = game.few || kind.small ? [] : list.filter((c) => !weak.includes(c.name) && c.against.low > c.average)
   const [odd] = high.sort((a, b) => (b.against.rate - b.average) - (a.against.rate - a.average))
   return list.map((c) => ({ ...c, odd: c === odd }))
+}
+
+/** 평균의 몇 배인지. 평균이 1%보다 작거나 10배가 넘으면 소수점이 부정확해서 어림한다 */
+export function times(rate, average) {
+  const v = rate / average
+  return average < 1 || v >= 10 ? `약 ${Math.round(v)}배` : `${Number(v.toFixed(1))}배`
 }
 
 /** 비추천한 리뷰 수 */
