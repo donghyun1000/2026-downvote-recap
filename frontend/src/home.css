@@ -13,26 +13,27 @@
 .who p { display: flex; gap: 1rem; margin-top: 0.5rem; font-size: 1.125rem; }
 .who span { color: var(--sub); }
 
-/* 1위만 크게, 2위와 3위는 옆에 작게 */
-.why { align-self: center; max-width: 52rem; }
-.why ol { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1rem 2.5rem; margin-top: 1rem; padding: 0; list-style: none; }
+/* 유독 많은 불만 하나만 크게, 나머지는 옆에 작게 */
+.why { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1rem 2.5rem; align-self: center; max-width: 52rem; }
+.why ul { display: grid; gap: 1rem; margin-top: 1rem; padding: 0; list-style: none; }
 .why li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.5rem 1rem; align-items: baseline; }
 .why .name { color: var(--title); font-weight: 500; }
 .why strong { color: var(--bad); font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 .why .bar { grid-column: 1 / -1; }
 .why .bar .mark { outline-color: var(--bg); }
-.why li:first-child { grid-row: span 2; align-content: end; }
-.why li:first-child .name { font-size: 1.75rem; font-weight: 600; line-height: 2rem; letter-spacing: -0.02em; }
-.why li:first-child strong { font-size: 4.5rem; font-weight: 800; line-height: 4rem; letter-spacing: -0.05em; }
-.why li:first-child .bar { height: 1rem; }
-.why .note { margin-top: 1rem; }
+.why div:first-child .name { font-size: 1.75rem; font-weight: 600; line-height: 2rem; letter-spacing: -0.02em; }
+.why div:first-child strong { font-size: 4.5rem; font-weight: 800; line-height: 4rem; letter-spacing: -0.05em; }
+.why div:first-child .bar { height: 1rem; }
+.why small { grid-column: 1 / -1; position: relative; left: var(--at); width: max-content; transform: translateX(calc(var(--at) * -1)); font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+.why .note { grid-column: 1 / -1; }
 
-.names { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 2rem; }
+/* 이름은 늘 한 줄. 자리가 모자라면 긴 이름부터 줄여서, 게임을 바꿔도 선반이 움직이지 않는다 */
+.names { display: grid; grid-auto-flow: column; grid-auto-columns: fit-content(18rem); justify-content: start; align-items: center; gap: 0 2rem; }
 .names button, .names a { padding: 0.5rem 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
-.names button { max-width: 13rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.names button { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .names button[aria-pressed='true'] { color: var(--title); font-weight: 600; text-decoration: underline; text-decoration-color: var(--good); text-decoration-thickness: 2px; text-underline-offset: 0.5rem; }
 .names button:not([aria-pressed='true']):hover, .names a:hover { color: var(--title); text-decoration: underline; }
-.names a { color: var(--good); }
+.names a { color: var(--good); white-space: nowrap; }
 
 /* 커다란 엄지는 선반 뒤까지 내려간다. 선반의 유리에 비쳐 보인다 */
 .big-thumb { position: absolute; top: 1rem; right: 0; width: var(--thumb); pointer-events: none; }
@@ -44,7 +45,7 @@
 
 /* 종류가 늘면 옆으로 넘긴다 */
 .shelf { position: relative; min-width: 0; }
-.shelf ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(15rem, 1fr); gap: 1rem; margin: -0.5rem; padding: 0.5rem; overflow-x: auto; list-style: none; scroll-snap-type: x proximity; scroll-padding: 0.5rem; scrollbar-width: thin; scrollbar-color: var(--other) transparent; }
+.shelf ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(15rem, 1fr); gap: 1rem; margin: -0.5rem; padding: 0.5rem; overflow-x: auto; list-style: none; scroll-snap-type: x proximity; scroll-padding: 3.5rem; scrollbar-width: thin; scrollbar-color: var(--other) transparent; }
 .shelf li { scroll-snap-align: start; }
 .shelf button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 1rem; width: 100%; height: 100%; padding: 1rem; border: 1px solid color-mix(in srgb, var(--title) 12%, transparent); border-radius: var(--soft); background: color-mix(in srgb, var(--card) 72%, transparent); color: var(--ink); font: inherit; text-align: left; backdrop-filter: blur(1.25rem) saturate(1.3); cursor: pointer; transition: background-color 0.2s, border-color 0.2s; }
 .shelf button:hover { background: color-mix(in srgb, var(--hover) 88%, transparent); }
@@ -56,13 +57,28 @@
 .shelf small { grid-column: 1 / -1; }
 .shelf .most { display: flex; grid-column: 1 / -1; align-items: center; gap: 0.5rem; margin-top: 0.5rem; color: var(--title); font-size: 0.9375rem; white-space: nowrap; }
 .shelf .most small { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* 선반에서 잘린 쪽 끝을 흐린다. 더 넘길 것이 있을 때만 보인다 */
+.shelf { timeline-scope: --shelf; }
+.shelf ul { scroll-timeline: --shelf x; }
+.shelf::before, .shelf::after { content: ''; position: absolute; z-index: 1; inset: 0 auto 0 -0.5rem; width: 3rem; background: linear-gradient(to right, var(--bg), transparent); opacity: 0; pointer-events: none; }
+.shelf::after { inset: 0 -0.5rem 0 auto; rotate: 180deg; }
+@supports (animation-timeline: scroll()) {
+  .shelf::before, .shelf::after { animation: show linear both; animation-timeline: --shelf; animation-range: 0 4rem; }
+  .shelf::after { animation-direction: reverse; animation-range: calc(100% - 4rem) 100%; }
+}
+@keyframes show { to { opacity: 1; } }
 @supports not (backdrop-filter: blur(1px)) { .shelf button { background: var(--card); } }
+
+/* 자리가 좁으면 이름을 줄여 자르지 않고 수를 줄인다 */
+@media (min-width: 901px) and (max-width: 1400px) { .names button:nth-of-type(n + 4):not([aria-pressed='true']) { display: none; } }
+@media (min-width: 901px) and (max-width: 1180px) { .names button:nth-of-type(n + 3):not([aria-pressed='true']) { display: none; } }
 
 /* 낮은 화면에서도 선반까지 한눈에 */
 @media (min-width: 901px) and (max-height: 860px) {
   .home, .spot { gap: 1rem; }
-  .why ol, .why .note { margin-top: 0.5rem; }
-  .why li:first-child strong { font-size: 3.5rem; line-height: 3rem; }
+  .why { row-gap: 0.5rem; }
+  .why ul { margin-top: 0.5rem; }
+  .why div:first-child strong { font-size: 3.5rem; line-height: 3rem; }
 }
 /* 좁은 화면: 엄지를 이름 옆에 작게 */
 @media (max-width: 900px) {
@@ -73,14 +89,16 @@
   .who h2.long { font-size: clamp(1.75rem, 6vw, 3.5rem); }
   .who p { flex-wrap: wrap; gap: 0 1rem; font-size: 1rem; }
   .why, .names { grid-column: 1 / -1; }
+  .names { display: flex; flex-wrap: wrap; gap: 0 2rem; }
   .why { max-width: none; }
   .big-thumb { position: relative; top: auto; }
   .big-thumb > span { font-size: 1rem; line-height: 1.25rem; }
 }
 @media (max-width: 640px) {
-  .why ol { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-  .why li:first-child .name { font-size: 1.375rem; }
-  .why li:first-child strong { font-size: 3.5rem; line-height: 3rem; }
+  .why { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .why div:first-child .name { font-size: 1.375rem; }
+  .why div:first-child strong { font-size: 3.5rem; line-height: 3rem; }
   .names { gap: 0 1rem; }
-  .shelf ul { grid-auto-columns: 14.5rem; gap: 0.5rem; margin-inline: -1rem; padding-inline: 1rem; scroll-padding: 1rem; }
+  .names button { max-width: 100%; }
+  .shelf ul { grid-auto-columns: 14.5rem; gap: 0.5rem; margin-inline: -1rem; padding-inline: 1rem; scroll-padding: 2rem; }
 }

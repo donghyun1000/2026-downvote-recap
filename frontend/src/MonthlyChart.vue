@@ -5,7 +5,7 @@ import PlotBox from './PlotBox.vue'
 
 const props = defineProps({ months: Array, min: Number })
 
-const H = 240
+const H = 340
 const M = { top: 14, bottom: 48, left: 46 }
 const LABEL = 58 // 달 이름과 건수가 겹치지 않는 폭
 

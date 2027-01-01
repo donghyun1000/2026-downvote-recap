@@ -21,6 +21,15 @@ export const weakNames = (genre) => genre.categories.filter((c) => c.weak).map((
 /** 불만을 비율이 높은 순으로. weak에 든 불만은 맨 뒤 */
 export const ranked = (complaints, weak) => [...complaints].sort((a, b) => weak.includes(a.name) - weak.includes(b.name) || b.against.rate - a.against.rate)
 
+/** 불만을 많은 순으로 적고, 같은 종류 평균(average)을 붙인다. 평균보다 가장 크게 높은 불만 하나에는 odd를 표시한다
+    95% 구간이 모두 평균보다 높을 때만 표시한다. 비추천이 적은 게임과 게임이 적은 종류에는 표시하지 않는다 */
+export function compared(game, kind, weak) {
+  const list = ranked(game.complaints, weak).map((c) => ({ ...c, average: kind.complaints.find((k) => k.name === c.name).against.rate }))
+  const high = game.few || kind.small ? [] : list.filter((c) => !weak.includes(c.name) && c.against.low > c.average)
+  const [odd] = high.sort((a, b) => (b.against.rate - b.average) - (a.against.rate - a.average))
+  return list.map((c) => ({ ...c, odd: c === odd }))
+}
+
 /** 비추천한 리뷰 수 */
 export const negatives = (game) => game.recommended.total - game.recommended.count
 

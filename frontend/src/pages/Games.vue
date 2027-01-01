@@ -1,7 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { negatives, num, pct, ranked, weakNames } from '../format'
+import { compared, negatives, num, pct, weakNames } from '../format'
 import Pick from '../Pick.vue'
 import Ring from '../Ring.vue'
 import Thumb from '../Thumb.vue'
@@ -33,7 +33,12 @@ const found = computed(() => genre.games
 const shown = ref(STEP)
 watch(found, () => (shown.value = STEP))
 const weak = weakNames(genre)
-const most = (g) => ranked(g.complaints, weak)[0]
+const kinds = Object.fromEntries(genre.kinds.map((k) => [k.name, k]))
+// 같은 종류보다 유독 많은 불만. 없으면 가장 많은 불만
+const cards = computed(() => found.value.slice(0, shown.value).map((g) => {
+  const list = compared(g, kinds[g.kind], weak)
+  return { ...g, main: list.find((c) => c.odd) ?? list[0] }
+}))
 </script>
 
 <template>
@@ -45,13 +50,14 @@ const most = (g) => ranked(g.complaints, weak)[0]
       <Pick :model-value="query.sort ?? ''" label="정렬" :options="Object.entries(SORTS).map(([key, [label]]) => [key, label])" @update:model-value="set('sort', $event)" />
     </form>
   </div>
+  <p class="note">주황 칸은 같은 종류보다 유독 많은 불만, 회색 칸은 가장 많은 불만</p>
 
   <TransitionGroup v-if="found.length" tag="ul" name="move" class="games">
-    <li v-for="(g, i) in found.slice(0, shown)" :key="g.appid" class="card game" :style="{ '--i': i % STEP % 10 }">
+    <li v-for="(g, i) in cards" :key="g.appid" class="card game" :style="{ '--i': i % STEP % 10 }">
       <h2><RouterLink :to="`/games/${g.appid}`">{{ g.name }}</RouterLink><small>{{ g.kind }}</small><small>리뷰 {{ num(g.recommended.total) }}건</small></h2>
       <Ring :value="g.recommended.rate" />
       <p v-if="g.few" class="most"><Thumb down class="dim" /><span>비추천 {{ num(negatives(g)) }}건</span></p>
-      <p v-else class="most"><Thumb down /><span>{{ most(g).name }}</span><b>{{ pct(most(g).against.rate) }}</b></p>
+      <p v-else class="most" :class="{ hot: g.main.odd }"><Thumb down /><span><span class="hidden">{{ g.main.odd ? '유독 많은 불만' : '가장 많은 불만' }}</span>{{ g.main.name }}</span><b>{{ pct(g.main.against.rate) }}</b></p>
     </li>
   </TransitionGroup>
   <div v-else class="empty" style="margin-top: 1rem">

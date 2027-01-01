@@ -57,7 +57,7 @@ const sample = num(language.english.total)
   <article class="case">
   <header class="top">
     <div class="page">
-      <h1>Subnautica 2 한국어 리뷰는 왜 더 크게 떨어졌을까?</h1>
+      <h1>서브노티카 2 한국어 리뷰는 왜 더 크게 떨어졌을까?</h1>
       <p class="answer">한국어 리뷰에서는 적을 죽일 수 없다는 불만과 개발자 태도에 대한 불만이 영어보다 훨씬 많이 나왔고, 추천 비율도 더 크게 떨어졌다.</p>
       <dl class="figures">
         <div v-for="f in figures" :key="f.label" :class="{ english: f.english }">
