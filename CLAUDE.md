@@ -48,8 +48,8 @@
 - `backend/`: Django 읽기 전용 API. 구조는 `docs/ERD.md`, 주소는 `docs/API.md`
 - `frontend/`: Vue 3 사이트. 화면은 `src/pages/`, 주소는 `src/main.js`(GitHub Pages라서 해시 주소)
   - 사이트 이름은 "2026 비추천 리캡", 설명은 "Steam 한국어 리뷰로 돌아본 한 해". 공식 서비스로 보이지 않게 이름에 Steam을 넣지 않는다. 둘 다 `src/main.js`에서 정하고, 브라우저 탭 제목은 `index.html`에도 있다
-  - 메인은 게임 하나를 크게 보여 주고 아래에서 종류를 고른다. 고른 게임은 주소(`?game=`)에 둔다. 스타일은 `src/home.css`에 따로 둔다
-  - 메인의 엄지(`src/BigThumb.vue`)는 추천 비율만큼 넓이가 찬다
+  - 메인은 왼쪽에 결론, 오른쪽에 유독 많은 불만이 있는 게임 6개(리뷰가 많은 순)를 보여 준다. 고른 종류는 주소(`?kind=`)에 둔다. 스타일은 `src/home.css`에 따로 둔다
+  - 비율 막대는 오른쪽 끝이 100%다. 게임 상세처럼 값이 작아서 늘려 그릴 때는 회색 배경을 그리지 않는다
   - 사례 분석(`#/case`)은 `manage.py export_dashboard`로 만든 `frontend/public/data.json`을 읽고, 스타일은 `src/case.css`에 따로 둔다
   - 나머지 화면은 `export_all.py`로 만든 `frontend/public/games.json`을 읽는다. 불만은 v4.1 분류 결과다. `--part`로 만든 미리 보기 파일은 커밋하지 않는다
   - 실행 순서: `collect_all.py` → `classify_all.py --all` → `evaluate_genre.py --all` → `export_all.py`
