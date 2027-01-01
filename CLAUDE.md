@@ -47,6 +47,9 @@
 - 루트의 `*.py`: 수집과 분석. 결과 표와 그래프는 `results/`
 - `backend/`: Django 읽기 전용 API. 구조는 `docs/ERD.md`, 주소는 `docs/API.md`
 - `frontend/`: Vue 3 사이트. 화면은 `src/pages/`, 주소는 `src/main.js`(GitHub Pages라서 해시 주소)
+  - 사이트 이름은 "2026 비추천 리캡", 설명은 "Steam 한국어 리뷰로 돌아본 한 해". 공식 서비스로 보이지 않게 이름에 Steam을 넣지 않는다. 둘 다 `src/main.js`에서 정하고, 브라우저 탭 제목은 `index.html`에도 있다
+  - 메인은 게임 하나를 크게 보여 주고 아래에서 종류를 고른다. 고른 게임은 주소(`?game=`)에 둔다. 스타일은 `src/home.css`에 따로 둔다
+  - 메인의 엄지(`src/BigThumb.vue`)는 추천 비율만큼 넓이가 찬다
   - 사례 분석(`#/case`)은 `manage.py export_dashboard`로 만든 `frontend/public/data.json`을 읽고, 스타일은 `src/case.css`에 따로 둔다
   - 나머지 화면은 `export_genre.py`로 만든 `frontend/public/genre.json`을 읽는다. 불만은 v3.3의 실제 분류 결과다. `--sample`로 만든 난수 예시는 커밋하지 않는다
   - 불만 비율은 모든 화면에서 `against`(그 불만을 쓰고 비추천한 리뷰의 비율)만 쓴다. 대시보드의 '추천 비율' 보기와 오른쪽 상자의 추천 비율만 예외
