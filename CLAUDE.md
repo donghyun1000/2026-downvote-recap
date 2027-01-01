@@ -51,10 +51,13 @@
   - 메인은 게임 하나를 크게 보여 주고 아래에서 종류를 고른다. 고른 게임은 주소(`?game=`)에 둔다. 스타일은 `src/home.css`에 따로 둔다
   - 메인의 엄지(`src/BigThumb.vue`)는 추천 비율만큼 넓이가 찬다
   - 사례 분석(`#/case`)은 `manage.py export_dashboard`로 만든 `frontend/public/data.json`을 읽고, 스타일은 `src/case.css`에 따로 둔다
-  - 나머지 화면은 `export_genre.py`로 만든 `frontend/public/genre.json`을 읽는다. 불만은 v3.3의 실제 분류 결과다. `--sample`로 만든 난수 예시는 커밋하지 않는다
-  - 불만 비율은 모든 화면에서 `against`(그 불만을 쓰고 비추천한 리뷰의 비율)만 쓴다. 대시보드의 '추천 비율' 보기와 오른쪽 상자의 추천 비율만 예외
+  - 나머지 화면은 `export_all.py`로 만든 `frontend/public/games.json`을 읽는다. 불만은 v4.1 분류 결과다. `--part`로 만든 미리 보기 파일은 커밋하지 않는다
+  - 실행 순서: `collect_all.py` → `classify_all.py --all` → `evaluate_genre.py --all` → `export_all.py`
+  - 불만은 게임마다 비추천 리뷰를 최대 100건 뽑아 분류했다. `against`는 비추천 비율 × 분류한 비추천 중 그 불만의 비율이다. `average()`는 count / total로 평균을 내므로 `count`에는 어림한 건수를 넣는다
+  - 불만 비율은 모든 화면에서 `against`(그 불만을 쓰고 비추천한 리뷰의 비율)만 쓴다. 예외였던 대시보드의 '추천 비율' 보기는 없앴다
   - 정밀도나 재현율이 50% 미만인 범주(`weak`)는 메인 순위에서 뺀다. 대시보드에서는 체크박스를 켜야 보이고, 게임 상세에서는 접힌 표에만 '참고만'을 붙여 보여 준다
-  - 종류와 전체 비율은 게임별 비율의 평균(`stats.py`의 `average`). 리뷰 30건 미만이거나 게임이 2개뿐인 종류에는 '참고만'을 붙인다
+  - 종류와 전체 비율은 게임별 비율의 평균(`stats.py`의 `average`)
+  - 분류한 비추천이 30건 미만인 게임(`few`)과 게임이 5개 미만인 종류(`small`)에는 '참고만'을 붙인다. `few`인 게임은 게임끼리 비교하는 순위에서 뺀다
   - 어두운 화면. 색은 `src/style.css`의 변수로만 쓴다. 주황은 불만, 파랑은 추천과 링크(태그, 버튼 포함)에만 쓴다(사례 분석의 언어 색은 예외)
   - 글자 대비는 4.5:1 이상, 막대와 선은 3:1 이상. Steam과 Valve의 로고, 게임 표지는 쓰지 않는다
   - 크기는 rem으로 쓴다. 간격(margin, padding, gap)은 0.5, 1, 2, 2.5rem(8, 16, 32, 40px)만 쓰고, 히트맵 칸 사이 4px만 예외
@@ -64,7 +67,7 @@
 - 통계 계산은 `backend/reviews/stats.py`를 함께 쓴다
 - LLM 분류: `classify_llm.py`. 내 컴퓨터의 Qwen4만 쓰고, 리뷰 원문을 바깥 API로 보내지 않는다. 방법은 `docs/LLM.md`
 - `label_tool.py`: 정답 라벨링 화면. `--review`는 답이 갈린 리뷰만 다시 본다. 내 컴퓨터에서만 열린다
-- `evaluate_genre.py`: 장르 분류를 정답과 비교해 `results/genre_accuracy.json`을 만든다. `export_genre.py`보다 먼저 실행한다
+- `evaluate_genre.py`: 분류를 정답과 비교한다. `--all`은 게임 전체(v4.1)로 `results/all_accuracy.json`을, 옵션이 없으면 생존 게임(v3.3)으로 `results/genre_accuracy.json`을 만든다
 - 프롬프트는 `data/dev_30.csv`로만 고친다. `data/gold_200.xlsx`는 마지막 평가에만 쓴다
 - 백엔드 테스트: `backend/`에서 `../venv/Scripts/python manage.py test`
 

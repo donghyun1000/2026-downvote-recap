@@ -50,15 +50,15 @@ cd backend
 
 | 화면 | 주소 | 읽는 파일 |
 |---|---|---|
-| 메인, 대시보드, 게임 목록, 게임 상세 | `#/`, `#/dashboard`, `#/games`, `#/games/{appid}` | `genre.json` |
+| 메인, 대시보드, 게임 목록, 게임 상세 | `#/`, `#/dashboard`, `#/games`, `#/games/{appid}` | `games.json` |
 | 사례 분석(서브노티카 2) | `#/case` | `data.json` |
-| 분석 방법 | `#/method` | `genre.json` |
-| 커뮤니티(미리보기) | `#/community` | `genre.json` |
+| 분석 방법 | `#/method` | `games.json` |
+| 커뮤니티(미리보기) | `#/community` | `games.json` |
 | 로그인(미리보기) | `#/login` | 없음 |
 
 커뮤니티와 로그인은 서버 없이 도는 미리보기입니다. 쓴 글과 이름은 그 사람의 브라우저에만 저장되고, 비밀번호는 확인하거나 저장하지 않습니다. 처음부터 보이는 글은 지어낸 예시이며 화면에 '예시'라고 표시합니다.
 
-장르 분석의 불만은 Qwen4가 분류한 결과입니다. 정답 148건과 비교한 전체 F1은 77.6이고, AI가 2차 검토를 하기 전의 1차 정답 기준으로는 72.6입니다. 정확도가 낮은 범주(가격·과금, 운영·소통, 기타)에는 '참고만'을 붙였습니다. 자세한 내용은 [평가 결과](docs/LLM.md#평가-결과-v33)에 있습니다.
+사례 분석을 뺀 화면의 불만은 Qwen4가 분류한 결과입니다(v4.1). 최종 정답 300건과 비교한 전체 F1은 74.2이고, 혼자 적은 1차 정답 기준으로는 63.0입니다. 정확도가 낮은 범주(기타)에는 '참고만'을 붙였습니다. 자세한 내용은 [2026년 게임 전체 (v4.1)](docs/LLM.md#6-2026년-게임-전체-v41)에 있습니다.
 
 ```bash
 cd frontend
@@ -67,11 +67,13 @@ npm run dev      # 개발용으로 열기
 npm run build    # 배포할 파일을 dist/에 만들기
 ```
 
-장르 분석 파일은 프로젝트 폴더에서 만듭니다. `data/`의 `games_2026.xlsx`, `reviews_2026/`, `llm_genre_v3.3.csv`와 정답 파일이 필요합니다.
+`games.json`은 프로젝트 폴더에서 아래 순서로 만듭니다. `data/`의 `games_all_2026.csv`와 정답 파일이 필요하고, 분류할 때는 [Qwen4 서버](docs/LLM.md#2-서버-켜기)를 켜 둡니다.
 
 ```bash
-venv/Scripts/python evaluate_genre.py    # 분류 정확도
-venv/Scripts/python export_genre.py      # genre.json. --sample을 붙이면 불만을 난수 예시로 채운다
+venv/Scripts/python collect_all.py             # 2026년 한국어 리뷰 다시 모으기
+venv/Scripts/python classify_all.py --all      # 비추천 리뷰 분류
+venv/Scripts/python evaluate_genre.py --all    # 분류 정확도
+venv/Scripts/python export_all.py              # games.json
 ```
 
 사례 분석의 숫자가 바뀌면 `backend/`에서 `data.json`을 다시 만듭니다. 먼저 `import_reviews`로 한국어와 영어 표본을, `import_labels`로 `qwen4-v2`, `qwen4-v2-영어`, `정답-100`, `정답-100-1차`를 DB에 넣어야 합니다.

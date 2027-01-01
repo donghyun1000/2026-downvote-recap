@@ -153,7 +153,6 @@ v3는 불만을 거의 다 찾았지만 관련 없는 범주까지 고르는 일
 venv/Scripts/python label_tool.py             # 1차 라벨링
 venv/Scripts/python label_tool.py --review    # 답이 갈린 리뷰만 다시 보기
 venv/Scripts/python evaluate_genre.py         # 결과: results/genre_accuracy.json
-venv/Scripts/python export_genre.py           # 사이트가 읽는 frontend/public/genre.json
 ```
 
 1차 라벨링은 본인, 2차 검토는 AI가 했고, 답이 갈린 50건은 본인이 최종 결정했습니다. '애매함'은 채점에서 뺐습니다.
@@ -228,6 +227,15 @@ venv/Scripts/python evaluate_genre.py --all         # 결과: results/all_accura
 - '참고만' 기준은 생존 게임 때와 같습니다(정밀도나 재현율 50% 미만). 여기서는 기타만 해당합니다.
 - 콘텐츠 분량은 재현율이 53%라서 비율이 실제보다 적게 나올 수 있습니다.
 - 1차 정답으로 보면 정밀도가 50% 미만인 범주가 기타, 콘텐츠 분량, 반복 작업, 운영·소통 4개입니다. 1차는 큰 불만 위주로 적게 골라서(리뷰당 평균 1.4개, 최종 2.0개) 낮게 나온 면도 있습니다. 콘텐츠 분량, 반복 작업, 운영·소통은 순위에 넣되, 사이트의 분석 방법 화면에 정확도가 낮은 편이라고 적습니다.
+
+### 전체 분류 결과
+
+```bash
+venv/Scripts/python classify_all.py --all    # 전체 분류. 멈추면 같은 명령으로 이어서 한다
+venv/Scripts/python export_all.py            # 사이트가 읽는 frontend/public/games.json
+```
+
+게임 569개의 한국어 리뷰 131,727건 중 비추천 리뷰 13,114건을 분류했습니다. 게임마다 글이 있는 비추천 리뷰를 최대 100건, `review_id`의 해시 순서로 뽑았습니다. 그래서 리뷰를 다시 모아도 거의 같은 리뷰가 뽑힙니다.
 
 ## 지켜야 할 것
 
