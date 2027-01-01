@@ -14,6 +14,18 @@
 - 일본어도 떨어졌다. 94.4% → 67.6%. 다만 건수가 적다(54건, 34건) (`count_daily.py`)
 - 전체 기간 추천 비율: 한국어 약 59%, 영어 약 93% (`count_reviews.py`)
 
+## v2.0 방향
+
+**핵심 질문:** 2026년 생존 게임에서 한국 유저가 비추천하는 이유는 무엇이고, 게임 종류마다 어떻게 다를까?
+
+- 대상 게임은 `list_games.py`로 만든 `data/games_2026.xlsx`에서 고른다. 넣기와 종류는 사람이 직접 채운다
+- 불만만 분석한다
+- 챗봇은 만들지 않는다. 로그인과 커뮤니티는 화면만 먼저 만들었고, 서버와 DB는 나중에 붙인다
+- 서브노티카 2 분석은 사례로 남긴다
+- 불만 범주 11개: 콘텐츠·스토리, 전투·밸런스, 반복 작업, 편의성·조작, 버그·오류, 최적화, 서버·멀티플레이, 가격·과금, 한국어 지원, 운영·소통, 기타
+- 범주 기준과 규칙은 `genre_attributes.json`에만 적는다. 라벨링 안내와 프롬프트는 모두 이 파일을 읽어서 쓴다. 아래 "분류 기준"은 v1.0(서브노티카 2)용이다
+- `data/gold_genre.xlsx`는 사람이 직접 채운다. 답을 채우거나 추천하지 않고, 프롬프트를 고칠 때 보지 않는다
+
 ## 분류 기준
 
 한 리뷰에 여러 속성을 붙일 수 있고, 불만만 적는다(칭찬은 제외). 백엔드의 `backend/reviews/fixtures/base.json`과 같은 내용으로 유지한다.
@@ -34,9 +46,32 @@
 
 - 루트의 `*.py`: 수집과 분석. 결과 표와 그래프는 `results/`
 - `backend/`: Django 읽기 전용 API. 구조는 `docs/ERD.md`, 주소는 `docs/API.md`
-- `frontend/`: Vue 3 대시보드. `manage.py export_dashboard`로 만든 `frontend/public/data.json`만 읽는다
+- `frontend/`: Vue 3 사이트. 화면은 `src/pages/`, 주소는 `src/main.js`(GitHub Pages라서 해시 주소)
+  - 사이트 이름은 "2026 비추천 리캡", 설명은 "Steam 한국어 리뷰로 돌아본 한 해". 공식 서비스로 보이지 않게 이름에 Steam을 넣지 않는다. 둘 다 `src/main.js`에서 정하고, 브라우저 탭 제목은 `index.html`에도 있다
+  - 메인은 왼쪽에 결론, 오른쪽에 유독 많은 불만이 있는 게임 6개(리뷰가 많은 순)를 보여 준다. 고른 종류는 주소(`?kind=`)에 둔다. 스타일은 `src/home.css`에 따로 둔다
+  - 비율 막대는 오른쪽 끝이 100%다. 게임 상세처럼 값이 작아서 늘려 그릴 때는 회색 배경을 그리지 않는다
+  - 사례 분석(`#/case`)은 `manage.py export_dashboard`로 만든 `frontend/public/data.json`을 읽고, 스타일은 `src/case.css`에 따로 둔다
+  - 나머지 화면은 `export_all.py`로 만든 `frontend/public/games.json`을 읽는다. 불만은 v4.1 분류 결과다. `--part`로 만든 미리 보기 파일은 커밋하지 않는다
+  - 실행 순서: `collect_all.py` → `classify_all.py --all` → `evaluate_genre.py --all` → `export_all.py`
+  - 불만은 게임마다 비추천 리뷰를 최대 100건 뽑아 분류했다. `against`는 비추천 비율 × 분류한 비추천 중 그 불만의 비율이다. `average()`는 count / total로 평균을 내므로 `count`에는 어림한 건수를 넣는다
+  - 불만 비율은 모든 화면에서 `against`(그 불만을 쓰고 비추천한 리뷰의 비율)만 쓴다. 예외였던 대시보드의 '추천 비율' 보기는 없앴다
+  - 정밀도나 재현율이 50% 미만인 범주(`weak`)는 메인 순위에서 뺀다. 대시보드에서는 체크박스를 켜야 보이고, 게임 상세에서는 접힌 표에만 '참고만'을 붙여 보여 준다
+  - "유독 많은 불만"은 `src/format.js`의 `compared()`에서만 정한다. 메인, 게임 목록, 게임 상세가 함께 쓴다
+  - 대시보드는 전체 평균보다 1%p 이상 많은 칸만 칠한다. 게임이 적은 종류(`small`)는 칠하지 않는다
+  - 종류와 전체 비율은 게임별 비율의 평균(`stats.py`의 `average`)
+  - 분류한 비추천이 30건 미만인 게임(`few`)과 게임이 5개 미만인 종류(`small`)에는 '참고만'을 붙인다. `few`인 게임은 게임끼리 비교하는 순위에서 뺀다
+  - 어두운 화면. 색은 `src/style.css`의 변수로만 쓴다. 주황은 불만, 파랑은 추천과 링크(태그, 버튼 포함)에만 쓴다(사례 분석의 언어 색은 예외)
+  - 글자 대비는 4.5:1 이상, 막대와 선은 3:1 이상. Steam과 Valve의 로고, 게임 표지는 쓰지 않는다
+  - 크기는 rem으로 쓴다. 간격(margin, padding, gap)은 0.5, 1, 2, 2.5rem(8, 16, 32, 40px)만 쓰고, 히트맵 칸 사이 4px만 예외
+  - 화면을 고치면 320, 390, 768, 1280, 1920, 2560px에서 옆으로 넘치지 않는지 본다
+  - 로그인(`src/auth.js`)은 임시다. 이름만 브라우저에 저장하고, 비밀번호는 확인하거나 저장하지 않는다
+  - 커뮤니티 글(`src/posts.js`)은 쓴 사람의 브라우저에만 저장된다. `src/samples.js`의 글 30개는 지어낸 예시라서 화면에 항상 '예시'를 붙인다
 - 통계 계산은 `backend/reviews/stats.py`를 함께 쓴다
 - LLM 분류: `classify_llm.py`. 내 컴퓨터의 Qwen4만 쓰고, 리뷰 원문을 바깥 API로 보내지 않는다. 방법은 `docs/LLM.md`
+- `label_tool.py`: 정답 라벨링 화면. `--review`는 답이 갈린 리뷰만 다시 본다. 내 컴퓨터에서만 열린다
+- `evaluate_genre.py`: 분류를 정답과 비교한다. `--all`은 게임 전체(v4.1)로 `results/all_accuracy.json`을, 옵션이 없으면 생존 게임(v3.3)으로 `results/genre_accuracy.json`을 만든다
+- `compare_rating.py`: 추천이 낮은 게임과 높은 게임의 불만을 비교한다. `export_all.py` 다음에 실행한다. 결과가 바뀌면 README의 표도 고친다
+- `docs/images/home.png`: README에 쓰는 사이트 첫 화면. 첫 화면이 바뀌면 다시 찍는다
 - 프롬프트는 `data/dev_30.csv`로만 고친다. `data/gold_200.xlsx`는 마지막 평가에만 쓴다
 - 백엔드 테스트: `backend/`에서 `../venv/Scripts/python manage.py test`
 

@@ -15,11 +15,15 @@ const props = defineProps({
 const TIP = 300
 const box = ref(null)
 const width = ref(0) // 실제 폭으로 그린다. SVG를 줄이면 휴대폰에서 글자도 작아진다
+const scale = ref(1) // 큰 모니터에서는 글자 크기만큼 그래프도 키운다
 const at = ref(null)
 let observer
 
 onMounted(() => {
-  observer = new ResizeObserver(([entry]) => (width.value = entry.contentRect.width))
+  observer = new ResizeObserver(([entry]) => {
+    scale.value = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16
+    width.value = entry.contentRect.width / scale.value
+  })
   observer.observe(box.value)
 })
 onUnmounted(() => observer.disconnect())
@@ -30,7 +34,7 @@ const place = computed(() => {
   const w = Math.min(TIP, width.value)
   const x = props.x(at.value, width.value)
   const left = x + props.gap + w <= width.value ? x + props.gap : x - props.gap - w >= 0 ? x - props.gap - w : Math.min(width.value - w, Math.max(0, x - w / 2))
-  return { left: `${left}px`, top: `${props.tipTop(width.value)}px`, width: `${w}px` }
+  return { left: `${left * scale.value}px`, top: `${props.tipTop(width.value) * scale.value}px`, width: `${w * scale.value}px` }
 })
 const spoken = computed(() => {
   const t = props.tips[at.value ?? 0]
@@ -39,7 +43,7 @@ const spoken = computed(() => {
 })
 
 function point(e) {
-  at.value = clamp(props.pick(e.clientX - box.value.getBoundingClientRect().left, width.value))
+  at.value = clamp(props.pick((e.clientX - box.value.getBoundingClientRect().left) / scale.value, width.value))
 }
 function leave(e) {
   if (e.pointerType === 'mouse') at.value = null // 손가락을 떼도 값은 남긴다
@@ -58,10 +62,10 @@ function press(e) {
 <template>
   <div
     ref="box" class="plot" tabindex="0" role="slider" :aria-label="`${label}. 화살표 키로 값 보기`" aria-valuemin="1"
-    :aria-valuemax="tips.length" :aria-valuenow="(at ?? 0) + 1" :aria-valuetext="spoken" :style="{ height: `${height}px` }"
+    :aria-valuemax="tips.length" :aria-valuenow="(at ?? 0) + 1" :aria-valuetext="spoken" :style="{ height: `${height * scale}px` }"
     @pointermove="point" @pointerdown="point" @pointerleave="leave" @keydown="press" @focus="at ??= 0" @blur="at = null"
   >
-    <svg v-if="width" :width="width" :height="height" aria-hidden="true"><slot :width="width" :at="at" /></svg>
+    <svg v-if="width" :width="width * scale" :height="height * scale" :viewBox="`0 0 ${width} ${height}`" aria-hidden="true"><slot :width="width" :at="at" /></svg>
     <div v-if="tip" class="tip" :style="place" aria-hidden="true">
       <p class="tip-title">{{ tip.title }}</p>
       <table v-for="g in tip.groups" :key="g.head">
