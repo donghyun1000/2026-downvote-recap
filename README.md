@@ -4,7 +4,7 @@
 
 게임 569개의 한국어 리뷰 131,727건을 모으고, 비추천 리뷰 13,114건을 불만 14가지로 나눠 비교한 개인 데이터 분석 프로젝트입니다.
 
-**[사이트 보기](https://donghyun1000.github.io/steam-patchnote/)**
+**[사이트 보기](https://donghyun1000.github.io/2026-downvote-recap/)**
 
 ![사이트 첫 화면](docs/images/home.png)
 

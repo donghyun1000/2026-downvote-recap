@@ -1,4 +1,4 @@
-export const GITHUB = 'https://github.com/donghyun1000/steam-patchnote'
+export const GITHUB = 'https://github.com/donghyun1000/2026-downvote-recap'
 
 export const LANGUAGES = {
   koreana: { name: '한국어', color: 'var(--ko)' },
