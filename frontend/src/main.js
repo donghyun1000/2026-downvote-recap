@@ -13,7 +13,8 @@ import Login from './pages/Login.vue'
 import Method from './pages/Method.vue'
 import NotFound from './pages/NotFound.vue'
 
-const SITE = '생존 패치노트'
+const SITE = '2026 비추천 리캡'
+const ABOUT = 'Steam 한국어 리뷰로 돌아본 한 해'
 
 async function load(name) {
   const response = await fetch(import.meta.env.BASE_URL + name)
@@ -29,7 +30,7 @@ try {
     history: createWebHashHistory(), // GitHub Pages에는 index.html만 있어서, 주소의 # 뒤로 화면을 나눈다
     scrollBehavior: (to, from, saved) => saved ?? (to.path === from.path ? false : { top: 0 }),
     routes: [
-      { path: '/', component: Home, props },
+      { path: '/', component: Home, props: { genre, about: ABOUT } },
       { path: '/dashboard', component: Dashboard, props, meta: { title: '대시보드' } },
       { path: '/games', component: Games, props, meta: { title: '게임 목록' } },
       { path: '/games/:appid', component: GameDetail, props: (route) => ({ genre, appid: route.params.appid }) },
@@ -42,7 +43,7 @@ try {
   })
   router.afterEach((to) => {
     const title = to.params.appid ? (genre.games.find((g) => String(g.appid) === to.params.appid)?.name ?? '없는 주소') : to.meta.title
-    document.title = title ? `${title} | ${SITE}` : SITE
+    document.title = title ? `${title} | ${SITE}` : `${SITE}: ${ABOUT}`
   })
   const app = createApp(App, { genre, site: SITE }).use(router)
   await router.isReady()
