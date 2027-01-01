@@ -30,6 +30,12 @@ export function compared(game, kind, weak) {
   return list.map((c) => ({ ...c, odd: c === odd }))
 }
 
+/** 평균의 몇 배인지. 평균이 1%보다 작거나 10배가 넘으면 소수점이 부정확해서 어림한다 */
+export function times(rate, average) {
+  const v = rate / average
+  return average < 1 || v >= 10 ? `약 ${Math.round(v)}배` : `${Number(v.toFixed(1))}배`
+}
+
 /** 비추천한 리뷰 수 */
 export const negatives = (game) => game.recommended.total - game.recommended.count
 
